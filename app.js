@@ -1,69 +1,448 @@
 import * as THREE from './assets/three.module.js';
 
-const container=document.querySelector('#scene'), garden=document.querySelector('.garden');
-const nodes=[...document.querySelectorAll('.branch')];
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let paused=reduced, targetRotation=0, renderer, scene, camera, tree, flowers, petals;
-const dialog=document.querySelector('dialog');
-document.querySelector('[data-action=wechat]').addEventListener('click',()=>{document.querySelector('#copy-status').textContent='';dialog.showModal();});
-document.querySelector('.close').onclick=()=>dialog.close();
-dialog.addEventListener('click',e=>{const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
-document.querySelector('#copy-contact').onclick=async()=>{const value=document.querySelector('#contact-id').textContent;try{await navigator.clipboard.writeText(value);document.querySelector('#copy-status').textContent='已复制';}catch{document.querySelector('#copy-status').textContent='请长按或选中上方文字复制';}};
-document.querySelector('#motion').setAttribute('aria-pressed',String(paused));
-document.querySelector('#motion-label').textContent=paused?'开启动效':'暂停动效';
-document.querySelector('#motion').onclick=()=>{paused=!paused;document.querySelector('#motion').setAttribute('aria-pressed',String(paused));document.querySelector('#motion-label').textContent=paused?'开启动效':'暂停动效';};
-document.querySelector('#reset').onclick=()=>{targetRotation=0;};
-let seed=1368;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}function range(a,b){return a+(b-a)*rnd();}
-const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
-const endpoints=[V(.85,4.58),V(-1.23,3.88),V(1.3,3.18),V(-1.35,2.48),V(1.26,1.78),V(-1.2,1.08)];
-const clusterData=[], flowerGroups=[];
-function branch(points,r0,r1){
- const curve=new THREE.CatmullRomCurve3(points), N=96,R=18,frames=curve.computeFrenetFrames(N,false),positions=[],indices=[],colors=[];
- for(let i=0;i<=N;i++){let t=i/N,c=curve.getPointAt(t),radius=THREE.MathUtils.lerp(r0,r1,t);for(let j=0;j<=R;j++){
-  let angle=j/R*Math.PI*2,rough=1+.025*Math.sin(i*.24+j*2)+.012*Math.sin(j*5+i*.13),p=c.clone().addScaledVector(frames.normals[i],Math.cos(angle)*radius*rough).addScaledVector(frames.binormals[i],Math.sin(angle)*radius*rough);positions.push(p.x,p.y,p.z);let shade=.65+.13*Math.sin(j*2.1+i*.12);colors.push(shade,shade*.87,shade*.7);
-  if(i<N&&j<R){let k=i*(R+1)+j;indices.push(k,k+R+1,k+1,k+1,k+R+1,k+R+2);}
- }}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();let m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x63513c,roughness:1,vertexColors:true}));m.castShadow=true;tree.add(m);return curve;
+const container = document.querySelector('#scene');
+const nodes = [...document.querySelectorAll('.branch')];
+const dialog = document.querySelector('#contact-dialog');
+const motionButton = document.querySelector('#motion');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const inPlayer = document.documentElement.dataset.view === 'x-player';
+const defaultRotation = -.10;
+const v = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+const tips = [v(.97, 4.52, .16), v(-1.31, 3.91, .05), v(1.48, 3.22, -.16),
+  v(-1.22, 2.61, .18), v(1.36, 1.85, .12), v(-1.11, 1.12, .10)];
+
+let seed = 1368;
+function random() {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
 }
-function init(){
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setClearColor(0x000000,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;container.appendChild(renderer.domElement);
- scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(31,1,.1,100);camera.position.set(0,3.15,11.9);camera.lookAt(0,2.55,0);
- scene.add(new THREE.HemisphereLight(0xfff7eb,0x6d7455,3.2));let sun=new THREE.DirectionalLight(0xffeed6,4.5);sun.position.set(-3,7,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-4;sun.shadow.camera.right=4;sun.shadow.camera.top=6;sun.shadow.camera.bottom=-2;sun.shadow.bias=-.001;scene.add(sun);let rim=new THREE.DirectionalLight(0xffcfdb,1.5);rim.position.set(4,4,-2);scene.add(rim);
- tree=new THREE.Group();scene.add(tree);
- const trunk=branch([V(0,.4),V(-.21,.88,.03),V(.18,1.6,-.03),V(-.27,2.35,.03),V(.2,3.07),V(-.12,3.8,.04),V(.1,4.52)],.23,.026);
- for(let i=0;i<endpoints.length;i++){
-  const end=endpoints[i],start=trunk.getPointAt(.91-i*.15),side=i%2===0?1:-1;
-  const c=branch([start,start.clone().add(V(side*.23,.05,.03)),end.clone().add(V(-side*.48,-.1,.03)),end],.072-i*.001,.009);
-  for(let j=0;j<7;j++){
-   const t=.28+j*.1,base=c.getPointAt(t),tip=base.clone().add(V(range(-.28,.28),range(.08,.32),range(-.35,.3)));
-   branch([base,base.clone().lerp(tip,.5).add(V(0,.09,0)),tip],.018,.003);
-   clusterData.push({p:tip,group:i,r:range(.16,.28)});
+const between = (min, max) => min + (max - min) * random();
+
+if (inPlayer) {
+  for (const link of document.querySelectorAll('.wordmark, a.branch')) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
   }
-  clusterData.push({p:end,group:i,r:.28});
- }
- for(let j=0;j<4;j++){let angle=j*Math.PI/2;branch([V(0,.55),V(Math.cos(angle)*.3,.48,Math.sin(angle)*.22),V(Math.cos(angle)*.56,.38,Math.sin(angle)*.4)],.12,.016);}
- // A shallow, hand-thrown ceramic pot, soil, moss and fine surface stones.
- const potShape=[[0,0],[.55,0],[.69,.07],[.82,.29],[.86,.36],[.84,.42],[.75,.42],[.72,.35],[.1,.35]].map(p=>new THREE.Vector2(...p));
- const pot=new THREE.Mesh(new THREE.LatheGeometry(potShape,72),new THREE.MeshStandardMaterial({color:0x737c67,roughness:.85,metalness:.06,side:THREE.DoubleSide}));pot.scale.z=.72;pot.castShadow=true;pot.receiveShadow=true;tree.add(pot);
- const soil=new THREE.Mesh(new THREE.CylinderGeometry(.75,.74,.035,64),new THREE.MeshStandardMaterial({color:0x55523b,roughness:1}));soil.position.y=.365;soil.scale.z=.72;soil.receiveShadow=true;tree.add(soil);
- const stoneGeo=new THREE.IcosahedronGeometry(1,0),mossMat=new THREE.MeshStandardMaterial({color:0x697c3f,roughness:1});const moss=new THREE.InstancedMesh(stoneGeo,mossMat,220),dummy=new THREE.Object3D();
- for(let i=0;i<220;i++){let a=range(0,Math.PI*2),r=Math.sqrt(rnd())*.68;dummy.position.set(Math.cos(a)*r,.39+range(-.01,.035),Math.sin(a)*r*.68);dummy.scale.set(range(.015,.07),range(.012,.04),range(.02,.055));dummy.rotation.set(rnd()*3,rnd()*3,rnd()*3);dummy.updateMatrix();moss.setMatrixAt(i,dummy.matrix);moss.setColorAt(i,new THREE.Color().setHSL(range(.19,.26),range(.2,.45),range(.21,.36)));}tree.add(moss);
- const petalGeo=new THREE.SphereGeometry(1,6,4),petalMat=new THREE.MeshStandardMaterial({color:0xffd9df,roughness:.8,side:THREE.DoubleSide});
- const blossomCount=clusterData.length*17,petalCount=blossomCount*5;
- flowers=new THREE.InstancedMesh(petalGeo,petalMat,petalCount);let fi=0;
- for(const c of clusterData){for(let b=0;b<17;b++){
-  const angle=range(0,Math.PI*2),r=Math.cbrt(rnd())*c.r,p=c.p.clone().add(V(Math.cos(angle)*r,range(-.09,.13),Math.sin(angle)*r*.85));const blossomRotation=new THREE.Euler(range(-.7,.7),range(0,6.28),range(-.5,.5)),q=new THREE.Quaternion().setFromEuler(blossomRotation),size=range(.028,.049);
-  for(let k=0;k<5;k++){const a=k/5*Math.PI*2,offset=V(Math.cos(a)*size*.75,Math.sin(a)*size*.75,0).applyQuaternion(q);dummy.position.copy(p).add(offset);dummy.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),a));dummy.scale.set(size*.83,size*1.23,size*.22);dummy.updateMatrix();flowers.setMatrixAt(fi,dummy.matrix);flowers.setColorAt(fi,new THREE.Color().setHSL(range(.94,.98),range(.27,.49),range(.74,.91)));fi++;}
-  flowerGroups.push({p:p.clone(),group:c.group});
- }}flowers.instanceMatrix.needsUpdate=true;tree.add(flowers);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.12}));ground.rotation.x=-Math.PI/2;ground.position.y=-.016;ground.receiveShadow=true;scene.add(ground);
- const fallingGeo=new THREE.BufferGeometry(),arr=new Float32Array(72*3);petals=[];
- for(let i=0;i<72;i++){const p={x:range(-2,2),y:range(.3,5),z:range(-.6,1.1),speed:range(.08,.25),phase:rnd()*6.28};petals.push(p);arr.set([p.x,p.y,p.z],i*3);}fallingGeo.setAttribute('position',new THREE.BufferAttribute(arr,3));
- const petalCanvas=document.createElement('canvas');petalCanvas.width=32;petalCanvas.height=32;const ctx=petalCanvas.getContext('2d');ctx.fillStyle='#efb2bd';ctx.beginPath();ctx.ellipse(16,16,7,13,.6,0,Math.PI*2);ctx.fill();const texture=new THREE.CanvasTexture(petalCanvas);const falling=new THREE.Points(fallingGeo,new THREE.PointsMaterial({map:texture,size:.065,transparent:true,opacity:.7,depthWrite:false,color:0xffc5d0}));scene.add(falling);
- let dragging=false,lastX=0;container.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;dragging=true;lastX=e.clientX;container.setPointerCapture(e.pointerId)});container.addEventListener('pointermove',e=>{if(dragging){targetRotation=THREE.MathUtils.clamp(targetRotation+(e.clientX-lastX)*.004,-.45,.45);lastX=e.clientX;}});container.addEventListener('pointerup',()=>dragging=false);container.addEventListener('pointercancel',()=>dragging=false);
- let last=performance.now(),t=0;
- function resize(){const w=container.clientWidth,h=container.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.position.z=11.9;camera.fov=w<650?32:31;tree.scale.set(w<650?.56:1,1,w<650?.8:1);camera.updateProjectionMatrix();positionLabels();}window.addEventListener('resize',resize);resize();
- function positionLabels(){const w=container.clientWidth,h=container.clientHeight,mobile=w<650;tree.updateMatrixWorld();endpoints.forEach((p,i)=>{let point=tree.localToWorld(p.clone()).project(camera),x=(point.x*.5+.5)*w,y=(-point.y*.5+.5)*h,side=i%2===0?'right':'left',gap=mobile?34:44;nodes[i].dataset.side=side;const labelWidth=mobile?105:177;x+=side==='right'?gap:-gap;if(side==='right')x=Math.min(x,w-labelWidth-12);else x=Math.max(x,labelWidth+12);if(mobile)x=side==='right'?w-112:112;nodes[i].style.setProperty('--x',`${x}px`);nodes[i].style.setProperty('--y',`${y}px`);});}
- function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(!paused&&document.visibilityState==='visible'){t+=dt;const pos=fallingGeo.attributes.position;petals.forEach((p,i)=>{p.y-=p.speed*dt;p.x+=Math.sin(t*.65+p.phase)*dt*.06;if(p.y<.1){p.y=4.9;p.x=range(-1.7,1.7);}pos.setXYZ(i,p.x+Math.sin(t+p.phase)*.06,p.y,p.z);});pos.needsUpdate=true;}const idle=paused?0:Math.sin(t*.25)*.035;tree.rotation.y+=((targetRotation+idle)-tree.rotation.y)*.065;positionLabels();renderer.render(scene,camera);}
- document.body.classList.add('ready');requestAnimationFrame(frame);
 }
-try{init();}catch(error){console.error('Tree rendering unavailable',error);document.body.classList.add('ready','no-webgl');document.querySelector('#loading').textContent='';}
+
+const contactStatus = document.querySelector('#copy-status');
+document.querySelector('[data-action=wechat]').addEventListener('click', () => {
+  contactStatus.textContent = '';
+  dialog.showModal();
+});
+document.querySelector('.close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  if (event.target !== dialog) return;
+  const box = dialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+});
+document.querySelector('#copy-contact').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(document.querySelector('#contact-id').textContent);
+    contactStatus.textContent = '已复制';
+  } catch {
+    contactStatus.textContent = '请长按或选中上方文字复制';
+  }
+});
+
+function buildWood() {
+  const positions = [], colors = [], indices = [];
+  const section = new THREE.Vector3();
+  const center = new THREE.Vector3();
+
+  function tube(points, startRadius, endRadius, segments, sides) {
+    const curve = new THREE.CatmullRomCurve3(points);
+    const frames = curve.computeFrenetFrames(segments, false);
+    const first = positions.length / 3;
+    for (let row = 0; row <= segments; row++) {
+      const angleAlong = row / segments;
+      const radius = THREE.MathUtils.lerp(startRadius, endRadius, angleAlong ** .76);
+      curve.getPointAt(angleAlong, center);
+      for (let side = 0; side < sides; side++) {
+        const angle = side / sides * Math.PI * 2;
+        const grain = 1 + .08 * Math.sin(angle * 3 + angleAlong * 5);
+        section.copy(center)
+          .addScaledVector(frames.normals[row], Math.cos(angle) * radius * grain)
+          .addScaledVector(frames.binormals[row], Math.sin(angle) * radius * grain);
+        positions.push(section.x, section.y, section.z);
+        const shade = .62 + .11 * Math.sin(angle * 3 + row * .22) + .07 * Math.cos(angle * 5);
+        colors.push(shade, shade * .89, shade * .79);
+        if (row < segments) {
+          const here = first + row * sides + side;
+          const next = first + row * sides + (side + 1) % sides;
+          indices.push(here, here + sides, next, next, here + sides, next + sides);
+        }
+      }
+    }
+    return curve;
+  }
+
+  const trunk = tube([v(0,.38),v(-.25,.90,.10),v(-.12,1.55,.04),v(.24,2.12,-.10),
+    v(.08,2.80,.05),v(-.25,3.50,-.11),v(-.12,4.12,-.06),v(.37,4.58,-.07)],
+    .225, .013, 44, 11);
+  const clusters = [];
+  const joints = [.84, .68, .57, .42, .28, .14];
+
+  tips.forEach((tip, index) => {
+    const direction = index % 2 === 0 ? 1 : -1;
+    const start = trunk.getPointAt(joints[index]);
+    const main = tube([start, start.clone().add(v(direction * .33, -.05, between(-.20,.10))),
+      tip.clone().add(v(direction * -.42, -.19, between(-.24,.26))), tip], .067, .008, 20, 8);
+
+    for (let twig = 0; twig < 7; twig++) {
+      const base = main.getPointAt(.25 + twig * .103);
+      const depth = between(.19,.47) * (twig % 2 ? 1 : -1);
+      const end = base.clone().add(v(direction * between(-.23,.30), between(.11,.41), depth));
+      tube([base, base.clone().lerp(end,.52).add(v(0,.072,0)), end], .023, .002, 8, 5);
+      if (twig % 3 !== 1) {
+        const fork = base.clone().lerp(end,.42);
+        const forkEnd = fork.clone().add(v(direction * between(.03,.25), between(.16,.31), -depth * .50));
+        tube([fork, forkEnd], .010, .0015, 5, 5);
+        clusters.push({ point:forkEnd, radius:between(.09,.16), count:between(3,7) | 0 });
+      }
+      const count = twig === 3 ? 15 : between(5,11) | 0;
+      clusters.push({ point:end, radius:between(.12,.26), count });
+    }
+    clusters.push({ point:tip, radius:.20, count:13 });
+  });
+
+  for (let index = 0; index < 5; index++) {
+    const angle = index / 5 * Math.PI * 2;
+    tube([v(0,.58), v(Math.cos(angle)*.28,.43,Math.sin(angle)*.19),
+      v(Math.cos(angle)*.53,.38,Math.sin(angle)*.38)], .09, .012, 11, 7);
+  }
+  const wood = new THREE.BufferGeometry();
+  wood.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+  wood.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
+  wood.setIndex(indices);
+  wood.computeVertexNormals();
+  return { wood, clusters };
+}
+
+function windMaterial(options, time) {
+  const material = new THREE.MeshStandardMaterial(options);
+  material.onBeforeCompile = shader => {
+    shader.uniforms.windTime = time;
+    shader.vertexShader = 'uniform float windTime;\n' + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>',
+      THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;', `
+        float tipWeight = pow(max(mvPosition.y - .5, 0.0) / 4.4, 1.45);
+        mvPosition.x += tipWeight * (.048 * sin(windTime * .92 + mvPosition.y * 1.12)
+          + .021 * sin(windTime * 1.53 + mvPosition.z * 3.0));
+        mvPosition.z += tipWeight * .035 * sin(windTime * .72 + mvPosition.x * 1.35);
+        mvPosition = modelViewMatrix * mvPosition;
+      `));
+  };
+  return material;
+}
+
+function buildFlowers(clusters, time) {
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute([
+    0,0,.21, -.32,-.58,0, -.79,-.12,.08, -.62,.60,.24, -.24,.88,.23,
+    .04,.76,.26, .38,.86,.22, .72,.52,.15, .74,-.14,.02, .33,-.58,0
+  ], 3));
+  shape.setIndex([0,1,2, 0,2,3, 0,3,4, 0,4,5, 0,5,6, 0,6,7, 0,7,8, 0,8,9, 0,9,1]);
+  shape.computeVertexNormals();
+  const material = windMaterial({ color:0xffffff, roughness:.83, side:THREE.DoubleSide }, time);
+  const centers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+    windMaterial({ color:0xffe9c5, roughness:.82 },time), clusters.reduce((sum, cluster) => sum + cluster.count, 0));
+  const flowers = new THREE.InstancedMesh(shape, material, centers.count * 5);
+  const pose = new THREE.Object3D();
+  const rotation = new THREE.Quaternion();
+  const petalRotation = new THREE.Quaternion();
+  const axis = v(0,0,1);
+  const offset = new THREE.Vector3();
+  const color = new THREE.Color();
+  let index = 0;
+  for (const {point,radius,count} of clusters) {
+    for (let blossom = 0; blossom < count; blossom++) {
+      const angle = between(0,Math.PI*2);
+      const distance = Math.sqrt(random()) * radius;
+      const center = point.clone().add(v(Math.cos(angle)*distance, between(-.08,.12), Math.sin(angle)*distance*.88));
+      const size = between(.031,.066);
+      rotation.setFromEuler(new THREE.Euler(between(-.97,.82),between(-1.15,1.25),angle));
+      const hue = between(.954,.991);
+      const lightness = between(.62,.85);
+      pose.position.copy(center);
+      pose.quaternion.copy(rotation);
+      pose.scale.setScalar(size * .24);
+      pose.updateMatrix();
+      centers.setMatrixAt(index,pose.matrix);
+      for (let petal = 0; petal < 5; petal++) {
+        const direction = petal / 5 * Math.PI * 2 + between(-.10,.10);
+        offset.set(-Math.sin(direction)*size*.62, Math.cos(direction)*size*.62, 0).applyQuaternion(rotation);
+        pose.position.copy(center).add(offset);
+        pose.quaternion.copy(rotation).multiply(petalRotation.setFromAxisAngle(axis,direction));
+        pose.scale.set(size * between(.62,.84),size * between(.82,1.10),size);
+        pose.updateMatrix();
+        flowers.setMatrixAt(index * 5 + petal,pose.matrix);
+        flowers.setColorAt(index * 5 + petal,color.setHSL(hue,between(.34,.58),lightness + between(-.04,.04)));
+      }
+      index++;
+    }
+  }
+  return [flowers,centers];
+}
+
+function buildPot() {
+  const profile = [[0,0],[.51,0],[.60,.045],[.66,.064],[.78,.23],[.85,.29],[.87,.36],
+    [.86,.405],[.82,.425],[.75,.425],[.73,.395],[.79,.36],[.70,.30],[0,.33]];
+  const pot = new THREE.Mesh(new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)),48),
+    new THREE.MeshStandardMaterial({ color:0x727b65, roughness:.83, metalness:.08 }));
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(.746,.725,.034,42),
+    new THREE.MeshStandardMaterial({ color:0x544937, roughness:1 }));
+  pot.scale.z = soil.scale.z = .72;
+  soil.position.y = .365;
+
+  const moss = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+    new THREE.MeshStandardMaterial({ roughness:1 }),190);
+  const pose = new THREE.Object3D();
+  const color = new THREE.Color();
+  for (let index = 0; index < moss.count; index++) {
+    const angle = between(0,Math.PI*2), radius = Math.sqrt(random()) * .69;
+    pose.position.set(Math.cos(angle)*radius,between(.374,.411),Math.sin(angle)*radius*.67);
+    pose.rotation.set(random()*3,random()*3,random()*3);
+    pose.scale.set(between(.014,.067),between(.011,.035),between(.019,.053));
+    pose.updateMatrix();
+    moss.setMatrixAt(index,pose.matrix);
+    moss.setColorAt(index,color.setHSL(between(.10,.25),between(.14,.38),between(.21,.39)));
+  }
+  return [pot,soil,moss];
+}
+
+function buildDriftingPetals() {
+  const flecks = Array.from({ length:12 }, (_, index) => ({
+    birth: index * 3.3 + between(-4,0),
+    x: between(-1.36,1.37), y: between(3.05,4.67), z: between(-.3,.8),
+    speed:between(.20,.34), phase:between(0,Math.PI*2)
+  }));
+  const data = new THREE.Float32BufferAttribute(new Float32Array(flecks.length * 3),3);
+  data.setUsage(THREE.DynamicDrawUsage);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position',data);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const brush = canvas.getContext('2d');
+  brush.fillStyle = '#fff5f7';
+  brush.beginPath();
+  brush.ellipse(16,16,6,13,.55,0,Math.PI*2);
+  brush.fill();
+  const texture = new THREE.CanvasTexture(canvas);
+  const points = new THREE.Points(geometry,new THREE.PointsMaterial({
+    map:texture, color:0xd6939c, size:.075, opacity:.64, transparent:true, depthWrite:false
+  }));
+  points.frustumCulled = false;
+  function move(time) {
+    flecks.forEach((petal,index) => {
+      const age = (time - petal.birth + 40) % 40;
+      const height = petal.y - age * petal.speed;
+      data.setXYZ(index,petal.x + age*.062 + Math.sin(age*.78+petal.phase)*.13,
+        height > .44 && age > 0 ? height : -9,petal.z + Math.cos(age+petal.phase)*.10);
+    });
+    data.needsUpdate = true;
+  }
+  return { points, move };
+}
+
+function init() {
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'default' });
+  renderer.setClearColor(0x000000,0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+  container.append(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(29,1,.1,50);
+  camera.position.set(0,3.15,11.8);
+  camera.lookAt(0,2.4,0);
+  camera.updateMatrixWorld();
+  scene.add(new THREE.HemisphereLight(0xfff6ee,0x80705f,2.05));
+  const key = new THREE.DirectionalLight(0xffecd9,2.65);
+  key.position.set(-3,6,4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffd1cf,1.45);
+  rim.position.set(3,4,-3);
+  scene.add(rim);
+
+  const tree = new THREE.Group();
+  tree.rotation.y = defaultRotation;
+  scene.add(tree);
+  const time = { value: 0 };
+  const { wood, clusters } = buildWood();
+  tree.add(new THREE.Mesh(wood,windMaterial({ color:0x715a45, roughness:.95, vertexColors:true },time)));
+  tree.add(...buildPot(),...buildFlowers(clusters,time));
+  const petals = buildDriftingPetals();
+  scene.add(petals.points);
+
+  const dimensions = { width:0, height:0, mobile:false };
+  const project = new THREE.Vector3();
+  const labels = nodes.map(node => {
+    const index = Number(node.dataset.node);
+    const right = index % 2 === 0;
+    node.dataset.side = right ? 'right' : 'left';
+    const line = document.createElement('span');
+    line.className = 'branch-line';
+    line.setAttribute('aria-hidden','true');
+    const dot = document.createElement('span');
+    dot.className = 'branch-dot';
+    dot.setAttribute('aria-hidden','true');
+    node.before(line,dot);
+    return { node,line,dot,right,point:tips[index],width:0,x:NaN,y:NaN,tipX:NaN,tipY:NaN };
+  });
+  let frameId = 0, last = 0, target = defaultRotation, velocity = 0, gesture;
+  let paused = motionPreference.matches, visible = true, active = true;
+
+  function paintLabels() {
+    tree.updateMatrixWorld();
+    const { width,height,mobile } = dimensions;
+    for (const label of labels) {
+      const { node,line,dot,right,point } = label;
+      const strength = ((point.y - .5) / 4.4) ** 1.45;
+      const sway = strength * (.048 * Math.sin(time.value * .92 + point.y * 1.12) +
+        .021 * Math.sin(time.value * 1.53 + point.z * 3));
+      project.set(point.x + sway,point.y,point.z + strength * .035 * Math.sin(time.value*.72+(point.x+sway)*1.35));
+      tree.localToWorld(project).project(camera);
+      const tipX = (project.x*.5+.5)*width;
+      const tipY = (-project.y*.5+.5)*height;
+      const edge = mobile ? 10 : 15;
+      const x = right
+        ? Math.min(mobile ? width-label.width-edge : tipX+45,width-label.width-edge)
+        : Math.max(mobile ? label.width+edge : tipX-45,label.width+edge);
+      const y = Math.max(24,Math.min(tipY,height-24));
+      if (Math.abs(x-label.x)<.45 && Math.abs(y-label.y)<.45 &&
+          Math.abs(tipX-label.tipX)<.45 && Math.abs(tipY-label.tipY)<.45) continue;
+      Object.assign(label,{ x,y,tipX,tipY });
+      node.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) translate(${right?'0':'-100%'},-50%)`;
+      node.style.setProperty('--tip-x', `${(tipX-x+(right?0:label.width)).toFixed(2)}px`);
+      node.style.setProperty('--tip-y', `${(tipY-y).toFixed(2)}px`);
+      dot.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translate(-50%,-50%)`;
+      const endX = x + (right ? -7 : 7), dx = endX-tipX, dy = y-tipY;
+      const length = (right ? dx > 0 : dx < 0) ? Math.hypot(dx,dy) : 0;
+      line.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) rotate(${Math.atan2(dy,dx)}rad) scaleX(${length.toFixed(2)})`;
+    }
+  }
+
+  function requestFrame() {
+    if (!frameId && active && visible && !document.hidden) frameId = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    frameId = 0;
+    const elapsed = last ? Math.min((now-last)/1000,.05) : 0;
+    last = now;
+
+    if (!paused) {
+      time.value += elapsed;
+      if (!gesture && Math.abs(velocity) > .018) {
+        target = THREE.MathUtils.clamp(target + velocity * elapsed,-.77,.77);
+        velocity *= Math.exp(-elapsed * 7.2);
+      }
+    }
+
+    const distance = target - tree.rotation.y;
+    const settling = Math.abs(distance) > .0007;
+    tree.rotation.y = paused || !settling ? target :
+      tree.rotation.y + distance * (1-Math.exp(-elapsed*(gesture?30:14)));
+    petals.points.visible = !paused && !dimensions.mobile;
+    if (petals.points.visible) petals.move(time.value);
+    paintLabels();
+    renderer.render(scene,camera);
+
+    if (!paused) requestFrame();
+    else last = 0;
+  }
+
+  function resize() {
+    const width = container.clientWidth, height = container.clientHeight;
+    if (!width || !height) return;
+    const mobile = width <= (inPlayer ? 500 : 650);
+    Object.assign(dimensions,{width,height,mobile});
+    labels.forEach(label => { label.width = label.node.offsetWidth; });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,mobile?1.20:1.50));
+    renderer.setSize(width,height,false);
+    camera.aspect = width/height;
+    camera.fov = mobile ? 30 : 29;
+    tree.scale.set(mobile ? THREE.MathUtils.clamp(.45+(width-320)*.0015,.43,.56) : 1,1,mobile ? .80 : 1);
+    camera.updateProjectionMatrix();
+    requestFrame();
+  }
+
+  function setMotion(value) {
+    paused = value;
+    velocity = 0;
+    motionButton.setAttribute('aria-pressed',String(paused));
+    motionButton.title = paused ? '开启动效' : '暂停动效';
+    document.querySelector('#motion-label').textContent = motionButton.title;
+    requestFrame();
+  }
+
+  function resumeIfVisible() {
+    if (visible && !document.hidden) requestFrame();
+    else {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      last = 0;
+      velocity = 0;
+    }
+  }
+
+  motionButton.addEventListener('click',() => setMotion(!paused));
+  motionPreference.addEventListener('change',event => setMotion(event.matches));
+  document.querySelector('#reset').addEventListener('click',() => {
+    target = defaultRotation;
+    velocity = 0;
+    requestFrame();
+  });
+  container.addEventListener('pointerdown',event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    gesture = { id:event.pointerId, x:event.clientX, when:event.timeStamp };
+    velocity = 0;
+    container.setPointerCapture(event.pointerId);
+  });
+  container.addEventListener('pointermove',event => {
+    if (gesture?.id !== event.pointerId) return;
+    const movement = (event.clientX-gesture.x)*.006;
+    const interval = Math.max(8,event.timeStamp-gesture.when)/1000;
+    target = THREE.MathUtils.clamp(target+movement,-.77,.77);
+    velocity = THREE.MathUtils.lerp(velocity,THREE.MathUtils.clamp(movement/interval,-3.0,3.0),.42);
+    gesture.x = event.clientX;
+    gesture.when = event.timeStamp;
+    requestFrame();
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    container.addEventListener(type,event => {
+      if (gesture?.id !== event.pointerId) return;
+      if (type !== 'pointerup' || event.timeStamp-gesture.when>100) velocity = 0;
+      gesture = null;
+      requestFrame();
+    });
+  }
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    resumeIfVisible();
+  }).observe(container);
+  document.addEventListener('visibilitychange',resumeIfVisible);
+  container.addEventListener('webglcontextlost',event => {
+    event.preventDefault();
+    active = false;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    observer.disconnect();
+    document.body.classList.add('no-webgl');
+  },true);
+  setMotion(paused);
+  resize();
+  document.body.classList.add('ready');
+}
+
+try {
+  init();
+} catch (error) {
+  console.error('Tree rendering unavailable',error);
+  document.body.classList.add('ready','no-webgl');
+}
