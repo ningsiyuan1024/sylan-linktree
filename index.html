@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f1e8">
+<meta name="theme-color" content="#30291f">
 <title>Sylan · 链接树</title>
 <meta name="description" content="Sylan 的各平台主页。">
 <script>if (new URLSearchParams(location.search).get('view') === 'x-player') document.documentElement.dataset.view = 'x-player';</script>
@@ -11,11 +11,10 @@
 <link rel="canonical" href="https://ningsiyuan1024.github.io/sylan-linktree/">
 </head>
 <body>
-<header class="masthead"><a class="wordmark" href="./" aria-label="Sylan 首页">Sylan <span>AI</span></a><button id="motion" aria-pressed="false" class="quiet-button" title="暂停动效"><span class="motion-dot"></span><span id="motion-label">暂停动效</span></button></header>
-<main>
-<section class="identity" aria-labelledby="name"><img src="./assets/avatar.png" width="48" height="48" alt="Sylan 的黑猫头像"><div><h1 id="name">Sylan<span class="name-dot">.</span></h1></div></section>
-<section class="garden" aria-label="Sylan 的交互链接树">
-<div id="scene" aria-hidden="true"></div><div class="ground-shadow" aria-hidden="true"></div>
+<main class="garden" aria-label="Sylan 的交互链接树">
+<h1>Sylan</h1>
+<div id="scene">
+<div class="tree-plane"><img class="bonsai" src="./assets/sakura.webp" alt="盛开的樱花盆景，六层花冠沿弯曲的树干舒展。">
 <nav id="branches" aria-label="各平台主页">
 <a class="branch" data-node="0" href="https://github.com/ningsiyuan1024" target="_blank" rel="noopener noreferrer"><strong>GitHub <span aria-hidden="true">↗</span></strong><small class="account-name">ningsiyuan1024</small></a>
 <a class="branch" data-node="1" href="https://ningsiyuan1024.github.io/"><strong>个人博客 <span aria-hidden="true">↗</span></strong><small class="account-name">Sylan</small></a>
@@ -23,11 +22,8 @@
 <a class="branch" data-node="3" href="https://x.com/syunnng2" target="_blank" rel="noopener noreferrer"><strong>X <span aria-hidden="true">↗</span></strong><small class="account-name"><span class="account-display">SylanV · </span>@syunnng2</small></a>
 <a class="branch" data-node="4" href="https://www.zhihu.com/people/nsy-83" target="_blank" rel="noopener noreferrer"><strong>知乎 <span aria-hidden="true">↗</span></strong><small class="account-name">NOOO</small></a>
 <a class="branch" data-node="5" href="https://www.xiaohongshu.com/user/profile/67bd21af0000000004030bec" target="_blank" rel="noopener noreferrer"><strong>小红书 <span>↗</span></strong><small class="account-name">Sylan</small></a>
-</nav>
-<p class="loading" id="loading">正在载入链接树</p>
-</section>
-</main>
-<footer><span>左右拖动树身</span><button id="reset" class="quiet-button">让树归位</button></footer>
+</nav></div>
+<div class="petals" aria-hidden="true"></div></div></main>
+<footer><button id="reset">让树归位</button><button id="motion" aria-pressed="false">暂停动效</button></footer>
 <dialog id="contact-dialog" aria-labelledby="dialog-title"><button class="close" aria-label="关闭">×</button><h2 id="dialog-title">微信公众号</h2><div class="contact-value"><strong id="contact-id">SylanOvO</strong><button id="copy-contact">复制公众号名</button></div><p id="copy-status" role="status" aria-live="polite"></p></dialog>
-<script type="module" src="./app.js"></script>
-</body></html>
+<script type="module" src="./app.js"></script></body></html>
