@@ -269,3 +269,35 @@ dialog h2 { margin: 0 0 18px; font-size: 23px; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+.branch { width: max-content; min-width: 44px; }
+.branch strong span, .branch .account-name { display: none; }
+.branch strong { font-family: Georgia, "Songti SC", SimSun, serif; font-weight: 500; }
+@media (max-width: 650px) {
+  body.ready:not(.no-webgl) .garden {
+    height: auto;
+    display: grid;
+    grid-template-rows: clamp(300px, min(102vw, 57svh), 510px) auto;
+    padding-bottom: 18px;
+  }
+  .ready:not(.no-webgl) #scene { position: relative; grid-row: 1; }
+  .ready:not(.no-webgl) .ground-shadow { top: clamp(265px, min(90vw, 50svh), 455px); bottom: auto; }
+  .ready:not(.no-webgl) #branches {
+    position: relative; grid-row: 2; display: grid;
+    grid-template-columns: repeat(3, 1fr); margin: 0 6%;
+    border-block: 1px solid var(--rule);
+  }
+  .ready:not(.no-webgl) .branch {
+    position: static; transform: none !important; width: 100%;
+    text-align: center; min-height: 46px;
+  }
+  .ready:not(.no-webgl) .branch:nth-of-type(n) { align-content: center; }
+  .ready:not(.no-webgl) .branch::before,
+  .ready:not(.no-webgl) :is(.branch-line,.branch-dot) { display: none; }
+}
+.mobile-bud { display: none; }
+@media (max-width: 650px) {
+  .ready:not(.no-webgl) .mobile-bud { display: grid; place-items: center; position: absolute; left: 0; top: 0; width: 32px; height: 32px; cursor: pointer; }
+  .mobile-bud::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #faf5e9; border: 1px solid #876a5c; }
+}
+.branch, .mobile-bud { touch-action: manipulation; }

@@ -8,8 +8,8 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const inPlayer = document.documentElement.dataset.view === 'x-player';
 const defaultRotation = -.10;
 const v = (x, y, z = 0) => new THREE.Vector3(x, y, z);
-const tips = [v(.97, 4.52, .16), v(-1.31, 3.91, .05), v(1.48, 3.22, -.16),
-  v(-1.22, 2.61, .18), v(1.36, 1.85, .12), v(-1.11, 1.12, .10)];
+const tips = [v(1.52,3.93,.12), v(-.89,3.44,-.34), v(2.08,3.12,.25),
+  v(-1.66,2.80,.19), v(1.40,2.29,.57), v(-1.23,1.91,-.25)];
 
 let seed = 1368;
 function random() {
@@ -46,6 +46,24 @@ document.querySelector('#copy-contact').addEventListener('click', async () => {
   }
 });
 
+// Keep taps responsive inside mobile player frames that suppress compatibility clicks.
+function enableTouchTap(control) {
+  let start;
+  control.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive:true });
+  control.addEventListener('touchcancel', () => { start = null; });
+  control.addEventListener('touchend', event => {
+    const end = event.changedTouches[0];
+    if (start && !event.touches.length && Math.hypot(end.clientX-start.clientX, end.clientY-start.clientY) < 8) {
+      event.preventDefault();
+      control.click();
+    }
+    start = null;
+  }, { passive:false });
+}
+if (inPlayer) [...nodes, document.querySelector('.close')].forEach(enableTouchTap);
+
 function buildWood() {
   const positions = [], colors = [], indices = [];
   const section = new THREE.Vector3();
@@ -78,11 +96,11 @@ function buildWood() {
     return curve;
   }
 
-  const trunk = tube([v(0,.38),v(-.25,.90,.10),v(-.12,1.55,.04),v(.24,2.12,-.10),
-    v(.08,2.80,.05),v(-.25,3.50,-.11),v(-.12,4.12,-.06),v(.37,4.58,-.07)],
-    .225, .013, 44, 11);
+  const trunk = tube([v(0,.38),v(-.34,.83,.12),v(-.43,1.38,.14),v(-.16,1.77,.05),
+    v(.39,2.08,-.12),v(.52,2.61,-.19),v(.33,3.03,-.12),v(.81,3.55,.02),v(1.20,3.81,.12)],
+    .23, .012, 44, 11);
   const clusters = [];
-  const joints = [.84, .68, .57, .42, .28, .14];
+  const joints = [.88, .70, .60, .46, .36, .23];
 
   tips.forEach((tip, index) => {
     const direction = index % 2 === 0 ? 1 : -1;
@@ -90,10 +108,10 @@ function buildWood() {
     const main = tube([start, start.clone().add(v(direction * .33, -.05, between(-.20,.10))),
       tip.clone().add(v(direction * -.42, -.19, between(-.24,.26))), tip], .067, .008, 20, 8);
 
-    for (let twig = 0; twig < 7; twig++) {
-      const base = main.getPointAt(.25 + twig * .103);
+    for (let twig = 0; twig < 10; twig++) {
+      const base = main.getPointAt(.15 + twig * .09);
       const depth = between(.19,.47) * (twig % 2 ? 1 : -1);
-      const end = base.clone().add(v(direction * between(-.23,.30), between(.11,.41), depth));
+      const end = base.clone().add(v(direction * between(-.30,.42), between(.12,.56), depth));
       tube([base, base.clone().lerp(end,.52).add(v(0,.072,0)), end], .023, .002, 8, 5);
       if (twig % 3 !== 1) {
         const fork = base.clone().lerp(end,.42);
@@ -102,7 +120,7 @@ function buildWood() {
         clusters.push({ point:forkEnd, radius:between(.09,.16), count:between(3,7) | 0 });
       }
       const count = twig === 3 ? 15 : between(5,11) | 0;
-      clusters.push({ point:end, radius:between(.12,.26), count });
+      clusters.push({ point:end, radius:between(.17,.32), count });
     }
     clusters.push({ point:tip, radius:.20, count:13 });
   });
@@ -161,7 +179,7 @@ function buildFlowers(clusters, time) {
       const angle = between(0,Math.PI*2);
       const distance = Math.sqrt(random()) * radius;
       const center = point.clone().add(v(Math.cos(angle)*distance, between(-.08,.12), Math.sin(angle)*distance*.88));
-      const size = between(.031,.066);
+      const size = between(.043,.077);
       rotation.setFromEuler(new THREE.Euler(between(-.97,.82),between(-1.15,1.25),angle));
       const hue = between(.954,.991);
       const lightness = between(.62,.85);
@@ -289,7 +307,14 @@ function init() {
     dot.className = 'branch-dot';
     dot.setAttribute('aria-hidden','true');
     node.before(line,dot);
-    return { node,line,dot,right,point:tips[index],width:0,x:NaN,y:NaN,tipX:NaN,tipY:NaN };
+    const bud = document.createElement('span');
+    bud.className = 'mobile-bud';
+    bud.dataset.node = String(index);
+    bud.setAttribute('aria-hidden','true');
+    bud.addEventListener('click', () => node.click());
+    if (inPlayer) enableTouchTap(bud);
+    container.after(bud);
+    return { node,line,dot,bud,right,point:tips[index],width:0,x:NaN,y:NaN,tipX:NaN,tipY:NaN };
   });
   let frameId = 0, last = 0, target = defaultRotation, velocity = 0, gesture;
   let paused = motionPreference.matches, visible = true, active = true;
@@ -317,7 +342,7 @@ function init() {
       node.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) translate(${right?'0':'-100%'},-50%)`;
       node.style.setProperty('--tip-x', `${(tipX-x+(right?0:label.width)).toFixed(2)}px`);
       node.style.setProperty('--tip-y', `${(tipY-y).toFixed(2)}px`);
-      dot.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translate(-50%,-50%)`;
+      label.bud.style.transform = dot.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translate(-50%,-50%)`;
       const endX = x + (right ? -7 : 7), dx = endX-tipX, dy = y-tipY;
       const length = (right ? dx > 0 : dx < 0) ? Math.hypot(dx,dy) : 0;
       line.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) rotate(${Math.atan2(dy,dx)}rad) scaleX(${length.toFixed(2)})`;
@@ -364,7 +389,9 @@ function init() {
     renderer.setSize(width,height,false);
     camera.aspect = width/height;
     camera.fov = mobile ? 30 : 29;
-    tree.scale.set(mobile ? THREE.MathUtils.clamp(.45+(width-320)*.0015,.43,.56) : 1,1,mobile ? .80 : 1);
+    const scale = Math.min(1.14, camera.aspect * 1.27);
+    tree.scale.setScalar(scale);
+    tree.position.set(-.13 * scale, 2.30 - 2.12 * scale, 0);
     camera.updateProjectionMatrix();
     requestFrame();
   }
