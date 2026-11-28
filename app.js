@@ -296,6 +296,7 @@ function init() {
 
   const dimensions = { width:0, height:0, mobile:false };
   const project = new THREE.Vector3();
+  const shadow = document.querySelector('.ground-shadow');
   const labels = nodes.map(node => {
     const index = Number(node.dataset.node);
     const right = index % 2 === 0;
@@ -307,14 +308,7 @@ function init() {
     dot.className = 'branch-dot';
     dot.setAttribute('aria-hidden','true');
     node.before(line,dot);
-    const bud = document.createElement('span');
-    bud.className = 'mobile-bud';
-    bud.dataset.node = String(index);
-    bud.setAttribute('aria-hidden','true');
-    bud.addEventListener('click', () => node.click());
-    if (inPlayer) enableTouchTap(bud);
-    container.after(bud);
-    return { node,line,dot,bud,right,point:tips[index],width:0,x:NaN,y:NaN,tipX:NaN,tipY:NaN };
+    return { node,line,dot,right,point:tips[index],width:0,x:NaN,y:NaN,tipX:NaN,tipY:NaN };
   });
   let frameId = 0, last = 0, target = defaultRotation, velocity = 0, gesture;
   let paused = motionPreference.matches, visible = true, active = true;
@@ -331,20 +325,23 @@ function init() {
       tree.localToWorld(project).project(camera);
       const tipX = (project.x*.5+.5)*width;
       const tipY = (-project.y*.5+.5)*height;
-      const edge = mobile ? 10 : 15;
+      const edge = mobile ? Math.max(18, width * .052) : 15;
+      const gap = mobile ? 18 : 45;
       const x = right
-        ? Math.min(mobile ? width-label.width-edge : tipX+45,width-label.width-edge)
-        : Math.max(mobile ? label.width+edge : tipX-45,label.width+edge);
-      const y = Math.max(24,Math.min(tipY,height-24));
+        ? Math.min(tipX+gap,width-label.width-edge)
+        : Math.max(tipX-gap,label.width+edge);
+      const lift = mobile ? (point.y - 2.9) * Math.min(47, height * .09)
+        + (node.dataset.node === '2' ? 14 : 0) : 0;
+      const y = THREE.MathUtils.clamp(tipY - lift, 24, height - 24);
       if (Math.abs(x-label.x)<.45 && Math.abs(y-label.y)<.45 &&
           Math.abs(tipX-label.tipX)<.45 && Math.abs(tipY-label.tipY)<.45) continue;
       Object.assign(label,{ x,y,tipX,tipY });
       node.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) translate(${right?'0':'-100%'},-50%)`;
       node.style.setProperty('--tip-x', `${(tipX-x+(right?0:label.width)).toFixed(2)}px`);
       node.style.setProperty('--tip-y', `${(tipY-y).toFixed(2)}px`);
-      label.bud.style.transform = dot.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translate(-50%,-50%)`;
+      dot.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) translate(-50%,-50%)`;
       const endX = x + (right ? -7 : 7), dx = endX-tipX, dy = y-tipY;
-      const length = (right ? dx > 0 : dx < 0) ? Math.hypot(dx,dy) : 0;
+      const length = Math.hypot(dx,dy);
       line.style.transform = `translate3d(${tipX.toFixed(2)}px,${tipY.toFixed(2)}px,0) rotate(${Math.atan2(dy,dx)}rad) scaleX(${length.toFixed(2)})`;
     }
   }
@@ -382,17 +379,21 @@ function init() {
   function resize() {
     const width = container.clientWidth, height = container.clientHeight;
     if (!width || !height) return;
-    const mobile = width <= (inPlayer ? 500 : 650);
+    const mobile = width <= 650;
     Object.assign(dimensions,{width,height,mobile});
     labels.forEach(label => { label.width = label.node.offsetWidth; });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,mobile?1.20:1.50));
     renderer.setSize(width,height,false);
     camera.aspect = width/height;
     camera.fov = mobile ? 30 : 29;
-    const scale = Math.min(1.14, camera.aspect * 1.27);
+    const scale = Math.min(1.14, camera.aspect * (mobile ? .88 : 1.27));
     tree.scale.setScalar(scale);
     tree.position.set(-.13 * scale, 2.30 - 2.12 * scale, 0);
     camera.updateProjectionMatrix();
+    tree.updateMatrixWorld();
+    tree.localToWorld(project.set(0, 0, 0)).project(camera);
+    shadow.style.top = ((.5 - project.y * .5) * height - shadow.offsetHeight * .38) + 'px';
+    shadow.style.bottom = 'auto';
     requestFrame();
   }
 
