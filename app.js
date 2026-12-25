@@ -1,30 +1,7 @@
 const scene = document.querySelector('#scene');
 const plane = document.querySelector('.tree-plane');
-const dialog = document.querySelector('#contact-dialog');
 const motion = document.querySelector('#motion');
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
-const contactStatus = document.querySelector('#copy-status');
-document.querySelector('[data-action=wechat]').addEventListener('click', () => {
-  contactStatus.textContent = '';
-  dialog.showModal();
-});
-document.querySelector('.close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', event => {
-  if (event.target !== dialog) return;
-  const box = dialog.getBoundingClientRect();
-  if (event.clientX < box.left || event.clientX > box.right ||
-      event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-});
-document.querySelector('#copy-contact').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(document.querySelector('#contact-id').textContent);
-    contactStatus.textContent = '已复制';
-  } catch {
-    contactStatus.textContent = '请长按或选中上方文字复制';
-  }
-});
-
-
 if (document.documentElement.dataset.view === 'x-player') {
   for (const link of document.querySelectorAll('a.branch')) {
     link.target = '_blank';
