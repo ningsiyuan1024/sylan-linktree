@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>才华工坊 · Sylan</title><meta name="description" content="9 个小生意案例、接单报价器和个人试单笔记。"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="mark.svg"><link rel="preload" href="../fonts/song.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="sub.css"><link rel="stylesheet" href="page.css">
+<script defer src="sub.js"></script><script defer src="page.js"></script><link rel="canonical" href="https://ningsiyuan1024.github.io/sylan-linktree/studio/talent/"></head>
+<body class="talent"><a class="skip" href="#main">跳到正文</a>
+<header class="wrap mast">
+<div class="brandlock"><a href="../" aria-label="Sylan 工作室首页" lang="en" class="logo">Sylan</a><a class="sectionname" href="./" aria-current="page">才华工坊</a></div>
+<nav id="nav" aria-label="主导航"><a href="#quote">试算报价</a><a href="cases/entry.html">有门生意</a><a href="#tools">接单工具</a><a href="cases/entry.html#log">试单笔记</a><a class="mobile-only" href="../">工作室首页</a></nav>
+<div class="rightnav"><a class="btn" href="../club/talent/?from=talent">AI 实践社</a>
+<button type="button" class="menu" aria-label="打开菜单" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5H20.5M3.5 15.5H20.5"/></svg></button></div>
+</header>
+<main class="wrap" id="main">
+<section class="opening"><div class="lead">
+ <h1>第一份<span>报价单</span></h1>
+ 
+ <div class="actions"><a class="btn" href="#quote">试算报价</a><a class="link" href="cases/entry.html">看 9 个案例</a></div></div>
+ <div class="collection"><div class="stack" id="exhibit" aria-live="polite" aria-label="旅行专题的三种生意"><a data-exhibit="0" class="cover" href="cases/entry.html#case/route" aria-hidden="false" tabindex="0">
+ <div class="cut" aria-hidden="true" style="--tile:0% 0%; --fold:stamp-0"></div><div class="folio"><span>01</span><strong>为自由行旅客定制路线</strong></div></a><a data-exhibit="1" class="cover" href="cases/entry.html#case/journal" aria-hidden="true" tabindex="-1">
+ <div class="cut" aria-hidden="true" style="--tile:50% 0%; --fold:stamp-1"></div><div class="folio"><span>02</span><strong>卖一本可跳转的旅行手账</strong></div></a><a data-exhibit="2" class="cover" href="cases/entry.html#case/tapestry" aria-hidden="true" tabindex="-1">
+ <div class="cut" aria-hidden="true" style="--tile:100% 0%; --fold:stamp-2"></div><div class="folio"><span>03</span><strong>把旅行记忆画成地图挂布</strong></div></a></div>
+ <div class="choose" role="group" aria-label="切换案例封面"><button data-turn="0" aria-pressed="true">定制路线</button><button data-turn="1" aria-pressed="false">旅行手账</button><button data-turn="2" aria-pressed="false">地图挂布</button></div></div>
+</section>
+<section class="zone" id="quote"><div class="zhead"><h2>报价试算</h2><a class="link" href="apps/talent-pricing/index.html">完整报价器</a></div>
+<div class="twocol scratch"><form id="sheet">
+<div class="actions scenarios" role="group" aria-label="报价参考场景"><button type="button" class="chip" aria-pressed="true" data-type="0">定制路线</button><button type="button" class="chip" aria-pressed="false" data-type="1">图片后期</button><button type="button" class="chip" aria-pressed="false" data-type="2">订单合表</button></div>
+<label>交付内容<input id="job" maxlength="75" value="北京半日散步路线，含一张地图和一份雨天备选" required></label>
+<div class="numberline">
+<label>工时（小时）<input type="number" id="hours" min=".01" max="9999" step=".01" value="4" inputmode="decimal" required></label>
+<label>时薪（元）<input type="number" id="rate" min="0" max="999999" step=".01" value="120" inputmode="decimal" required></label>
+<label>成本（元）<input type="number" id="cost" min="0" max="9999999" step=".01" value="30" inputmode="decimal" required></label></div>
+<label>时间和修改范围<input id="scope" maxlength="90" value="确认需求后 3 天内交付，含一次路线调整" required></label>
+<p class="note">示例报价仅供参考，以双方确认的范围为准。</p>
+</form>
+<div class="ticket"><div class="titlebar"><h3>报价草稿</h3></div>
+<p id="deliver"></p><p id="due"></p><div class="result">
+<div><span id="formula"></span><output id="sum" for="hours rate cost" aria-live="polite">¥510</output></div></div>
+<p id="warning" role="alert" hidden></p><div class="actions"><button class="btn" id="issue">复制报价</button><button class="link" id="save">保存文本</button><button class="link" id="print">打印</button></div></div></div></section>
+<section class="zone" id="cases"><div class="zhead"><h2>有门生意</h2><a class="link" href="cases/entry.html">查看全部 9 个案例</a></div>
+<div class="theme"><div><h3>同一趟旅行，三门生意</h3></div><div class="actions"><a href="cases/entry.html#story" class="btn light">读专题</a><a href="cases/entry.html#log" class="link">我的试单笔记</a></div></div>
+<div class="stories"><a href="cases/entry.html#case/cos"><div class="crop"><div class="cut" aria-hidden="true" style="--tile:0% 50%; --fold:stamp-3"></div></div>
+ <small>创意设计　/　定制服务</small><h3>给漫展场照做后期</h3></a><a href="cases/entry.html#case/excel"><div class="crop"><div class="cut" aria-hidden="true" style="--tile:50% 50%; --fold:stamp-4"></div></div>
+ <small>办公提效　/　定制服务</small><h3>门店月末合表与查重</h3></a><a href="cases/entry.html#case/review"><div class="crop"><div class="cut" aria-hidden="true" style="--tile:50% 100%; --fold:stamp-7"></div></div>
+ <small>技能服务　/　定制服务</small><h3>产品首页体验评测</h3></a></div></section>
+<section class="zone" id="tools"><div class="zhead"><h2>接单工具</h2></div>
+<div class="toolkit"><a class="tool" href="apps/talent-reader/index.html"><em>01</em><h3>天赋解读师</h3><p>从 3 段经历里提取技能关键词。</p><span class="link">开始访谈</span></a><a class="tool" href="apps/talent-pricing/index.html"><em>02</em><h3>才华报价器</h3><p>按工时、修改次数和加急要求生成三档报价。</p><span class="link">制作报价</span></a><a class="tool" href="apps/clawpack/index.html"><em>03</em><h3>闲虾工坊</h3><p>导出 ZIP 和使用说明，预览商品文案。</p><span class="link">打包作品</span></a></div>
+<div class="accordion"><details><summary>工具说明</summary><p>访谈按本地规则提取线索。闲虾工坊仅在浏览器里演示上架。三个工具共用本机手册，清理浏览器数据前请导出重要内容。</p>
+</details></div></section>
+<section class="zone products" id="join">
+<div class="zhead"><h2>会员与服务</h2><a class="link" href="../shop/">全部产品</a></div>
+<div class="twocol"><div class="benefit"><div class="tinyprint" aria-hidden="true"><img src="../editions.webp" width="2172" height="724" loading="lazy" style="transform:translateX(-66.66666666666667%)" alt=""></div><div><h3>商业会员</h3><p>样品互评、报价讨论、首单手册</p><a class="link" href="../club/talent/?from=talent">¥99 / 年　查看权益</a></div></div>
+<div class="storelist"><a class="goods" href="../shop/quote/?from=talent"><span><strong>第一单访谈与报价手册</strong><small>访谈提纲、3 类沟通样稿、报价模板</small></span><b>¥29.9</b></a><a class="goods" href="../shop/coaching/?from=talent"><span><strong>一页才华报价单</strong><small>30 分钟文字访谈、报价单、一次修改</small></span><b>¥199 / 人</b></a></div></div></section>
+</main>
+<footer class="wrap sitefoot"><div class="identity"><a href="../" class="logo" aria-label="工作室首页">Sylan</a><small>© 2026</small></div><nav aria-label="工作室导航"><a href="../creative/">AI 创意</a><a href="../office/">AI 办公与 FDE</a><a href="../journal/">手记</a><a href="../about/">关于我</a><a href="../shop/">产品与服务</a></nav></footer>
+<div id="toast" role="status" hidden></div>
+</body></html>

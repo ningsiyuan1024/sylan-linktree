@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="一幅可以调色、移动视角的山水版画。用 Canvas 画七重山，在 Blender 里重建同一片山谷。可导出 PNG、SVG 和离线工程。">
+<title>风的等高线 · Sylan 创意实验</title>
+<style id="wind-style">:root{
+  --ink:#0a302e; --sub:#4d655f; --line:#d0ddd9; --tint:#f5f5f5; --green:#075b4c; --paper:#fff;
+  --body:"Inter","Helvetica Neue","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --mono:"SFMono-Regular","Cascadia Mono","Liberation Mono",monospace;
+  color-scheme:light;
+  accent-color:var(--green);
+  -webkit-text-size-adjust:100%;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.65;text-rendering:optimizeLegibility}
+html{scroll-padding-top:1.1rem;scroll-behavior:smooth}
+h1,h2,h3,p,figure,blockquote,fieldset{margin:0}
+h1,h2{font-family:var(--serif);line-height:1.22;letter-spacing:-.04em;font-weight:680}
+h1{font-size:clamp(2.45rem,4.3vw,4rem);letter-spacing:.01em}
+h2{font-size:clamp(1.7rem,3.25vw,2.65rem);letter-spacing:-.02em;text-wrap:balance}
+h3{font-weight:620;font-size:1.07rem}
+p{color:var(--sub);line-height:1.83;overflow-wrap:anywhere;text-wrap:pretty}
+a,button,input{font:inherit;touch-action:manipulation}
+a,button{color:inherit}
+a{cursor:pointer;text-decoration:none}
+button{appearance:none;margin:0;border:0;padding:0;background:none;color:inherit;cursor:pointer}
+button:disabled{cursor:progress;opacity:.68}
+:focus-visible{outline:3px solid #df4d25;outline-offset:4px}
+a,button{transition:color .2s,background-color .2s,border-color .2s}
+::selection{background:#aee5d2;color:#042520}
+.no-wrap{white-space:nowrap}
+.wrap{width:min(89.5%,87rem);margin-inline:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+header{border-bottom:1px solid var(--line)}
+header .wrap{min-height:4.3rem}
+.brand{display:inline-flex;align-items:center;gap:.9rem;white-space:nowrap;color:var(--ink)}
+.brand b{font:730 1.46rem/1 var(--body);letter-spacing:-.055em}
+.brand span{font-size:1rem;line-height:1.15;border-left:1px solid #b6ccc5;padding-left:.9rem}
+nav{display:flex;align-items:center;gap:clamp(1rem,2.7vw,3rem);color:var(--sub)}
+nav a,.link,.muted{font-size:.94rem;font-weight:520}
+nav a{padding:.6rem 0}
+nav a:hover,.link:hover,.muted:hover{color:var(--green);text-decoration:underline;text-underline-offset:.32em}
+.link{color:var(--green);text-decoration:underline;text-decoration-color:#91b7ab;text-decoration-thickness:1px;text-underline-offset:.32em;padding-block:.46rem}
+.link:hover{text-decoration-color:currentColor}
+.muted{color:var(--sub);padding-block:.38rem}
+.kicker{display:block;font:500 .81rem/1.5 var(--mono);color:var(--green);letter-spacing:.095em;text-transform:uppercase;margin:0 0 .82rem}
+.intro{padding:clamp(1.5rem,4vw,3.75rem) 0 clamp(1.3rem,2.5vw,2rem);align-items:end}
+.intro p{font-size:clamp(1rem,1.4vw,1.15rem);margin-bottom:.17rem}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) clamp(17.25rem,24%,21.5rem);gap:clamp(1.5rem,3.8vw,3.75rem);align-items:start}
+.view,.panel,.prose,.film-text,.story,.prompt-box,.player{min-width:0}
+canvas,video{display:block;width:100%;height:auto;aspect-ratio:16 / 9;background:var(--tint);border-radius:4px}
+#art{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#art:active{cursor:grabbing}
+#screen{position:relative}
+.art-note{color:var(--sub);font-size:.91rem;line-height:1.55}
+figcaption.bar{padding-block:.7rem;gap:.7rem;align-items:center;flex-wrap:wrap}
+.motion{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.motion button{font-size:.94rem;padding:.43rem 0;min-height:2.5rem}
+#play{font-weight:600}
+#play:hover{color:var(--green)}
+.panel{display:flex;flex-direction:column;gap:clamp(1rem,1.45vw,1.55rem)}
+.panel-title{padding-bottom:.65rem;border-bottom:1px solid var(--line)}
+.panel-title strong{font-size:1.16rem;font-weight:650}
+fieldset{min-width:0;padding:0;border:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.swatch{text-align:center;position:relative;min-width:0;display:block;cursor:pointer}
+.swatch input{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;display:block;cursor:pointer}
+.swatch span{display:flex;gap:.45rem;align-items:center;justify-content:center;min-height:2.8rem;border-radius:4px;border:1px solid var(--line);font-size:.95rem}
+.swatch span::before{content:"";display:block;width:1.12rem;height:1.12rem;border-radius:50%;background:var(--sample)}
+.swatch:hover span{border-color:#82a59a}
+.swatch input:checked+span{border-color:var(--green);box-shadow:inset 0 0 0 .5px var(--green);background:#f8f8f8;font-weight:600}
+.swatch input:focus-visible+span{outline:3px solid #df4d25;outline-offset:3px}
+.setting{display:block}
+.setting span{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;line-height:1.5}
+output{font:500 .91rem/1.55 var(--mono);color:var(--sub);font-variant-numeric:tabular-nums}
+input[type=range]{--at:50%;display:block;appearance:none;-webkit-appearance:none;width:100%;margin:.3rem 0 0;padding:0;background:none;height:1.7rem;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--green) var(--at),var(--line) var(--at));border-radius:3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:1rem;height:1rem;border-radius:50%;margin-top:calc(1.5px - .5rem);background:var(--green);border:2px solid white;box-shadow:0 0 0 1px var(--green)}
+input[type=range]::-moz-range-track{height:3px;background:linear-gradient(to right,var(--green) var(--at),var(--line) var(--at));border-radius:3px}
+input[type=range]::-moz-range-thumb{width:.8rem;height:.8rem;border-radius:50%;background:var(--green);border:2px solid white;box-shadow:0 0 0 1px var(--green)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.btn{min-height:2.95rem;display:inline-flex;align-items:center;justify-content:center;text-align:center;color:var(--ink);background:white;border:1px solid #9eb7ad;border-radius:4px;font-size:.97rem;padding:.65rem .8rem;line-height:1.4;white-space:nowrap}
+.btn:hover{background:var(--tint);border-color:var(--green)}
+.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.primary:hover{background:var(--green);color:#fff}
+.files{display:flex;flex-direction:column;gap:.5rem}
+.files .btn:last-child{grid-column:span 2}
+.small{font-size:.88rem;color:var(--sub);line-height:1.65}
+.section{padding-block:clamp(2rem,4.7vw,4.6rem);border-top:1px solid var(--line)}
+#notes{margin-top:clamp(1.5rem,3vw,3.5rem)}
+.heading{display:grid;grid-template-columns:minmax(17rem,36%) 1fr;gap:clamp(1.5rem,4vw,4rem);align-items:end}
+.heading p{max-width:41em;justify-self:end}
+.studies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2.5vw,2.5rem);margin-top:clamp(1.8rem,3vw,2.75rem)}
+.study{min-width:0}
+.study button{display:block;text-align:left;width:100%;border-radius:4px}
+.study .bar{margin-top:1rem;align-items:baseline;gap:.25rem;flex-wrap:wrap}
+.study strong{font-family:var(--serif);font-size:1.32rem;letter-spacing:-.02em;line-height:1.45}
+.study p{margin-top:.55rem}
+.study button:hover .link{text-decoration-color:currentColor}
+.study .link{font-size:.9rem;padding:.2rem 0}
+.study button:hover strong{color:var(--green)}
+.details{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-items:start}
+.prose p,.film-text p{margin-top:1.15rem;max-width:31em}
+.prompt-box{background:#f6f6f6;border-radius:5px;padding:clamp(1rem,2.7vw,2.2rem)}
+.prompt-box .bar{gap:.8rem;flex-wrap:wrap}
+.prompt-box small{font-family:var(--mono);font-size:.875rem;letter-spacing:.045em;color:var(--green)}
+blockquote{font-size:1rem;line-height:1.88;color:#244740;overflow-wrap:anywhere}
+.prompt-box blockquote{margin:.65rem 0 1.35rem}
+details{border-top:1px solid #c8d8d3;padding-top:.72rem}
+summary{font-weight:550;cursor:pointer;padding:.26rem 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:normal .91rem/1.64 var(--mono);color:var(--green);margin:.8rem 0}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+.film-links{display:flex;flex-wrap:wrap;gap:.7rem 1.35rem;margin-top:1.5rem}
+.player .bar{padding-top:.65rem}
+.player p{margin-top:.4rem}
+#flash{position:fixed;inset:auto auto 1.3rem 50%;transform:translateX(-50%);border-radius:5px;padding:.65rem 1rem;color:#fff;background:var(--ink);max-width:90%;width:max-content;font-size:.95rem;pointer-events:none;z-index:5}
+#readyfile a{display:block;font-size:.875rem;margin-top:12px;overflow-wrap:anywhere}
+#flash:empty,[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);padding:.92rem 0 1.4rem;color:var(--sub);font-size:.92rem}
+footer .bar{flex-wrap:wrap;gap:.75rem}
+.manual{margin:auto;border:1px solid var(--line);color:var(--ink);padding:1.25rem;width:min(36rem,92%);border-radius:6px}
+.manual::backdrop{background:rgba(7,34,30,.4)}
+.manual p{margin:0 0 .5rem}
+.manual textarea{display:block;width:100%;height:10rem;font:1rem/1.5 var(--body);color:var(--ink);border-color:#9eb7ad;resize:vertical}
+@media(max-width:75rem){
+  .wrap{width:92%}
+  .panel{gap:.85rem}
+  .studio{gap:2rem}
+  .motion{gap:1rem}
+  .art-note{font-size:.875rem}
+}
+@media(max-width:61rem){
+  .intro{flex-wrap:wrap;gap:.7rem}
+  .studio{display:block}
+  .panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem 1.6rem}
+  .panel-title{display:contents}
+  .panel-title strong{display:none}
+  .panel-title .muted{grid-column:3;grid-row:1;justify-self:end;min-height:2.75rem}
+  fieldset{width:min(100%,21rem);grid-column:1/3;grid-row:1}
+  .files{grid-column:1/-1}
+  .actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+  .files .btn:last-child{grid-column:auto}
+  .intro p{margin-bottom:0}
+  .studies{gap:1.3rem}
+  .study .bar{display:block}
+  .study .link{display:block;padding-bottom:.5rem}
+  .heading{align-items:start;grid-template-columns:35% 1fr}
+  #film{grid-template-columns:1fr}
+  .film-text p{max-width:45em}
+  .film-links{margin-top:1rem}
+}
+@media(max-width:44rem){
+  .wrap{width:90.5%}
+  header .wrap{min-height:3.7rem;gap:.42rem;flex-wrap:wrap;padding:.45rem 0}
+  .brand{gap:.55rem}
+  .brand b{font-size:1.25rem}
+  .brand span{font-size:.925rem;padding-left:.55rem}
+  nav{gap:.9rem}
+  nav a{font-size:.9rem}
+  nav a[href="#studio"]{display:none}
+  .intro{display:block;padding:1.5rem 0 1.1rem}
+  .intro p{margin-top:.65rem}
+  .kicker{font-size:.78rem;margin-bottom:.6rem}
+  figcaption.bar{padding:.52rem 0 .9rem;gap:0 1rem}
+  .motion{display:flex;width:100%;justify-content:space-between}
+  .motion button{min-height:2.75rem}
+  .art-note{flex-basis:100%}
+  .panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.86rem 1rem}
+  .panel-title .muted{grid-column:2;grid-row:1}
+  fieldset{grid-column:1;gap:.4rem}
+  .swatch span{font-size:.9rem;gap:.25rem}
+  .swatch span::before{width:.86rem;height:.86rem}
+  .setting,.files{grid-column:1/-1}
+  .setting{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:1rem}
+  .setting span{gap:.4rem}
+  input[type=range]{margin:0;height:2.15rem}
+  .actions{grid-template-columns:1fr 1fr}
+  .files .btn:last-child{grid-column:1/-1}
+  .heading,.studies,.details{grid-template-columns:minmax(0,1fr)}
+  .heading{gap:1rem}
+  .details{gap:1.1rem}
+  .studies{gap:1.85rem}
+  .study .bar{display:flex;margin-top:.85rem}
+  .study p{margin-top:.3rem}
+  .study .link{padding-bottom:0}
+  .heading p,.prose p,.film-text p{max-width:none}
+  .prose p,.film-text p{margin-top:.78rem}
+  .film-links{gap:.4rem .95rem}
+  .player .bar{gap:.4rem 1rem;flex-wrap:wrap}
+  .small{font-size:.875rem}
+  .btn{min-height:2.9rem}
+}
+@media(max-width:24rem){
+ .brand span{display:none}
+ .panel{gap:.7rem}
+ .swatch span::before{width:.72rem;height:.72rem}
+ .setting{grid-template-columns:6.25rem minmax(0,1fr);gap:.85rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,a{transition:none}}
+@media(forced-colors:active){
+ input[type=range]{appearance:auto}
+ .swatch input:checked+span{outline:2px solid Highlight;outline-offset:1px}
+}</style>
+<link rel="icon" href="../mark.svg"><style>
+@view-transition{navigation:auto}
+@font-face{font-family:Bodoni;src:url(../fonts/bodoni-moda-i.woff2);font-style:italic;font-weight:400 900;font-display:swap}
+@font-face{font-family:Song;src:url(../fonts/song.woff2);font-weight:700;font-display:swap}
+.brand b{font-family:Bodoni,serif;font-weight:700;font-style:italic;font-size:2.1rem;letter-spacing:-.08em}
+#art{view-transition-name:windland}h1,h2{font-family:Song,"Songti SC",serif;font-weight:700}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s!important}}
+</style></head>
+<body>
+<header><div class="bar wrap">
+  <a class="brand" href="../" aria-label="回到 Sylan 创意站"><b>Sylan</b><span>AI 创意</span></a>
+  <nav aria-label="实验导航"><a href="#studio">画布</a><a href="#notes">创作手记</a><a href="#film">短片</a></nav>
+</div></header>
+<main class="wrap">
+  <section id="studio" aria-labelledby="title">
+    <div class="intro bar"><div><h1 id="title">风的等高线</h1></div>
+      
+    </div>
+    <div id="workshop"></div>
+    <noscript><img src="cover.svg" style="width:100%;height:auto" alt="湖面上一艘小帆船，青绿色群山环绕，远处落日染红云层。"><p>浏览器开启 JavaScript 后可以调整山形、配色和动态。</p></noscript>
+  </section>
+  <section id="notes" class="section" aria-labelledby="notes-heading">
+    <div class="heading">
+      <div><h2 id="notes-heading">从山脊到湖面</h2></div>
+      <p>小船只占画面宽度的二十分之一。我先给船留出水面，再从两侧往里画山。</p>
+    </div>
+    <div class="studies">
+      <div class="study">
+        <button type="button" data-scene="0" aria-label="试用晴午的参数">
+          <canvas width="672" height="378" aria-hidden="true"></canvas>
+          <span class="bar"><strong>晴午</strong><span class="link">试用参数</span></span>
+        </button>
+        <p>线密度归零，七层山只剩色块。调高起伏，山脊会遮住太阳。</p>
+      </div>
+      <div class="study">
+        <button type="button" data-scene="1" aria-label="试用晚霞的参数">
+          <canvas width="672" height="378" aria-hidden="true"></canvas>
+          <span class="bar"><strong>晚霞</strong><span class="link">试用参数</span></span>
+        </button>
+        <p>从山脊往下，线条的转折逐渐变缓，间距也随之增大。</p>
+      </div>
+      <div class="study">
+        <button type="button" data-scene="2" aria-label="试用月夜的参数">
+          <canvas width="672" height="378" aria-hidden="true"></canvas>
+          <span class="bar"><strong>月夜</strong><span class="link">试用参数</span></span>
+        </button>
+        <p>左右拖动画面。近山移动得快，远山几乎不动。</p>
+      </div>
+    </div>
+  </section>
+  <section class="section details" aria-labelledby="recipe-heading">
+    <div class="prose"><h2 id="recipe-heading">画面指令</h2>
+      <p>指令随画面更新。要复现当前帧，请复制绘图代码。</p>
+    </div>
+    <div class="prompt-box">
+      <div class="bar"><small id="recipe-name"></small><button type="button" class="link" id="copy-prompt">复制指令</button></div>
+      <blockquote id="prompt"></blockquote>
+      <details><summary>绘图代码</summary>
+        <pre id="example"></pre>
+        <p class="small">代码含当前静帧参数，保存为 HTML 即可在浏览器打开。</p>
+        <button type="button" class="link" id="copy-code" aria-label="复制完整绘图代码">复制完整代码</button>
+      </details>
+    </div>
+  </section>
+  <section id="film" class="section details" aria-labelledby="film-heading">
+    <div class="film-text">
+      <span class="kicker" lang="en">Blender &nbsp; / &nbsp; Cycles</span>
+      <h2 id="film-heading">山谷运镜</h2>
+      <p>最近的山距镜头约 7 米，最远的约 61 米。相机对焦小船，横移 1.75 米。</p>
+      <p>在 Blender 4.3 中运行脚本会新建场景。将 <code>CAMERA_TRAVEL</code> 设为 <code>0</code> 可改用固定机位。</p>
+      <div class="film-links">
+        <a class="btn" href="film.py" download="wind.py">下载 Blender 脚本</a>
+        <a class="link" href="film.mp4" download="风的等高线.mp4">下载短片</a>
+      </div>
+    </div>
+    <figure class="player">
+      <video controls playsinline muted poster="poster.jpg" preload="metadata" aria-label="风的等高线，无声动画。镜头从两岸之间横移，燕群和帆船掠过落日照亮的湖面。"><source src="film.mp4" type="video/mp4">请使用下载短片链接查看。</video>
+      <figcaption class="small bar"><span>风的等高线 · 湖上的风</span><span>8 秒 · 24 fps · 无声</span></figcaption>
+    </figure>
+  </section>
+</main>
+<footer><div class="wrap bar"><a href="../" class="link">回到创意站</a><a href="#studio" class="muted">回到画布</a></div></footer>
+<template id="wind-editor">
+  <div class="studio">
+    <figure class="view">
+      <div id="screen">
+        <canvas id="art" width="1600" height="900" role="slider" aria-valuemin="-220" aria-valuemax="220" aria-valuenow="0" aria-orientation="horizontal" aria-label="群山间的帆船，调整山谷视角" aria-describedby="art-help" tabindex="0"></canvas>
+      </div>
+      <figcaption class="bar">
+        <div class="motion">
+          <button id="play" type="button">播放动态</button>
+          <button id="share" class="muted" type="button">复制画面链接</button>
+        </div>
+        <span id="art-help" class="art-note">左右拖动，或用左右键移动视角</span>
+      </figcaption>
+    </figure>
+    <div class="panel" role="group" aria-label="画面设置">
+      <div class="panel-title bar"><strong>画面设置</strong><button id="reset" class="muted" type="button">重置</button></div>
+      <fieldset aria-label="配色">
+        <label class="swatch" style="--sample:linear-gradient(180deg,#f77845 40%,#56aa9d 40%,#0b464d)"><input type="radio" value="0" name="palette" checked><span>青岚</span></label>
+        <label class="swatch" style="--sample:linear-gradient(180deg,#f8c775 40%,#b67995 40%,#453477)"><input type="radio" value="1" name="palette"><span>暮紫</span></label>
+        <label class="swatch" style="--sample:linear-gradient(180deg,#9edcff 40%,#3961c9 40%,#0f3768)"><input type="radio" value="2" name="palette"><span>靛蓝</span></label>
+      </fieldset>
+      <div class="setting">
+        <span><label for="height">起伏</label><output for="height" id="out-height">65%</output></span>
+        <input type="range" id="height" min="15" max="100" step="1" value="65">
+      </div>
+      <div class="setting">
+        <span><label for="lines">线密度</label><output for="lines" id="out-lines">100%</output></span>
+        <input type="range" id="lines" min="0" max="150" step="5" value="100">
+      </div>
+      <div class="setting">
+        <span><label for="speed">风速</label><output for="speed" id="out-speed">0.8×</output></span>
+        <input type="range" id="speed" min="0.1" max="2" step="0.1" value="0.8">
+      </div>
+      <div class="files">
+        <div class="actions">
+          <button class="btn primary" id="png" type="button">导出 PNG</button>
+          <button class="btn" id="svg" type="button">保存 SVG</button>
+          <button class="btn" id="source" type="button">下载可编辑网页</button>
+        </div>
+        <div id="readyfile" role="status"></div>
+        <p class="small">PNG 为 3200 × 1800 像素。网页保留当前画面，可离线调整。</p>
+      </div>
+    </div>
+  </div>
+  <div id="flash" role="status" aria-live="polite"></div>
+  <dialog class="manual" id="manual" aria-label="手动复制">
+    <div class="bar"><p>请选择下方内容并复制。</p><button type="button" id="close-manual" class="link">关闭</button></div>
+    <textarea readonly aria-label="待复制的内容"></textarea>
+  </dialog>
+</template>
+<script type="application/json" id="wind-initial">{}</script>
+<script id="wind-engine">
+/* 风的等高线 · 1600 × 900。可以单独取出本段脚本，调用 Wind.render(canvas, options)。 */
+const Wind = (() => {
+  'use strict';
+  const { sin, cos, floor, min, max, abs, round, PI } = Math;
+  const W=1600, H=900, TAU=PI*2;
+  const defaults = { palette:0, height:65, speed:0.8, pan:0, time:0, lines:100 };
+  const palettes = [
+    { name:'青岚', sky:['#71bfc1','#faebc7','#fff0cc'], sun:['#ff472a','#ff8450'], cloud:'#fff7df',
+      hills:[['#a9c4ba','#f6ead1'],['#76aba3','#e9e7cb'],['#3c9294','#b1d6c3'],['#08646c','#89bbac'],['#075565','#539697'],['#023844','#0d6974'],['#022530','#074658']],
+      ink:'#042d35', light:'#e6ffdc', waves:'#237475', water:['#9fd7bf','#57a89f','#1d757b'], glow:['#ffefb1','#ff9161'], shine:'#fffadc' },
+    { name:'暮紫', sky:['#907bad','#e8a1a9','#f9d9b0'], sun:['#ffe3a4','#fff5d6'], cloud:'#ffe1bb',
+      hills:[['#c08daa','#f9cca3'],['#996e9d','#e2a8af'],['#755891','#c78095'],['#59447f','#a96c97'],['#463467','#81528b'],['#332663','#5d4081'],['#221838','#472857']],
+      ink:'#241838', light:'#ffdcce', waves:'#5b426f', water:['#e0a0a5','#936085','#473169'], glow:['#fff4b0','#ffcd94'], shine:'#ffefd5' },
+    { name:'靛蓝', sky:['#0c214f','#3357a6','#87b8d8'], sun:['#fffffb','#d6f7ff'], cloud:'#bce6ff',
+      hills:[['#588ccd','#96c3dd'],['#456fc6','#77acd8'],['#2654ae','#6194d7'],['#173e84','#4483c6'],['#102e68','#2c67ad'],['#0d2353','#184888'],['#06142e','#0a2868']],
+      ink:'#07122d', light:'#d0eaff', waves:'#1d4a9e', water:['#689ad8','#2b61ab','#153375'], glow:['#ebffff','#9ad6ff'], shine:'#daf6ff' }
+  ];
+  // 同一份绘制命令用于屏幕、PNG 和 SVG。所有坐标均相对于设计画幅。
+  function paper(canvas) {
+    const c=canvas && canvas.getContext('2d'), path=[], defs=[];
+    if(c){c.save();c.scale(canvas.width/W,canvas.height/H);c.lineJoin='round';c.lineCap='round';}
+    const num = x=>round(x*10)/10;
+    function gradient(y1,y2,stops){
+      if(c){ const g=c.createLinearGradient(0,y1,0,y2); stops.forEach((value,i)=>g.addColorStop(i/(stops.length-1),value)); return g;}
+      const id='g'+defs.length;
+      defs.push('<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+num(y1)+'" x2="0" y2="'+num(y2)+'">'+stops.map((v,i)=>'<stop offset="'+(i/(stops.length-1))+'" stop-color="'+v+'"/>').join('')+'</linearGradient>');
+      return 'url(#'+id+')';
+    }
+    function glow(x,y,r,color,opacity=1) {
+      if(c){
+        const g=c.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,color);g.addColorStop(1,color+'00');disc(x,y,r,g,opacity);
+      } else{
+        const id='g'+defs.length;
+        defs.push('<radialGradient id="'+id+'"><stop stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></radialGradient>');
+        disc(x,y,r,'url(#'+id+')',opacity);
+      }
+    }
+    function line(pts,clr,opacity=1,width=1){
+      if(c){
+        c.globalAlpha=opacity;c.beginPath();c.moveTo(pts[0],pts[1]);
+        for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+        if(width){c.lineWidth=width;c.strokeStyle=clr;c.stroke();}
+        else{c.closePath();c.fillStyle=clr;c.fill();}
+      }else{
+        let d='M'+num(pts[0])+' '+num(pts[1]);
+        for(let i=2;i<pts.length;i+=2)d+=' '+num(pts[i])+' '+num(pts[i+1]);
+        path.push('<path d="'+d+(width?'':'Z')+'" '+(width?'stroke="'+clr+'" stroke-width="'+num(width)+'" fill="none"':'fill="'+clr+'"')+(opacity===1?'':' opacity="'+round(opacity*1000)/1000+'"')+'/>');
+      }
+    }
+    function fill(pts,clr,opacity){line(pts,clr,opacity,0);}
+    function disc(x,y,r,clr,opacity=1){
+      if(c){c.globalAlpha=opacity;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=clr;c.fill();}
+      else path.push('<circle cx="'+num(x)+'" cy="'+num(y)+'" r="'+num(r)+'" fill="'+clr+'" opacity="'+opacity+'"/>');
+    }
+    function rect(x,y,w,h,clr,alpha=1){fill([x,y,x+w,y,x+w,y+h,x,y+h],clr,alpha);}
+    function end(){
+      if(c){c.restore();return;}
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" stroke-linecap="round" stroke-linejoin="round"><defs>'+defs.join('')+'</defs>'+path.join('')+'</svg>';
+    }
+    return {line,fill,disc,rect,gradient,end,glow};
+  }
+  function random(seed) {
+    return () => ((seed = Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  }
+  const rand=random(9451), samples=Array.from({length:4096},()=>rand()-.5);
+  function mix(a,b,t){return a+(b-a)*t;}
+  function noise(x) {
+    const i=floor(x), f=x-i;
+    return mix(samples[i&4095],samples[(i+1)&4095],f*f*(3-2*f));
+  }
+  // 手工设定每层山脊上的控制点，间距为 100。各层按远近滑动。
+  const profiles=[
+    [310,285,296,322,294,275,308,297,335,346,365,350,338,317,292,311,276],
+    [383,329,356,331,309,348,335,348,382,369,402,394,390,376,361,343,347],
+    [373,392,420,414,407,383,373,395,456,466,489,467,444,399,386,331,310],
+    [387,369,311,342,417,441,465,502,513,534,511,490,472,450,475,485,422],
+    [499,525,480,469,484,534,557,572,594,588,555,571,520,502,482,484,425],
+    [427,410,493,531,559,638,657,782,842,936,975,993,1009,1024,1035,1056,1070],
+    [1100,1050,1034,1011,1002,989,954,939,925,870,847,840,811,751,707,620,577]
+  ];
+  function spline(points,u){
+    const i=floor(u),f=u-i;
+    const point=n=>points[n<0?-n:n>16?32-n:n];
+    const a=point(i-1),b=point(i),c=point(i+1),d=point(i+2);
+    return b+0.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)));
+  }
+  function ridge(layer,x,angle,amp,pan) {
+    const profile = profiles[layer];
+    const motion = sin(angle+layer*0.8)-sin(layer*0.8);
+    const u = x-pan*(.14+layer*.107)+motion*(3+layer*2.1);
+    const shape = spline(profile,u/100);
+    const n = u*.013+310*layer;
+    const crags = noise(n)*46+noise(n*2.3)*23+noise(n*5.8)*9+noise(n*14.6)*6;
+    if (layer>4) return shape+crags*amp-(amp-.65)*170*max(0,min(1,layer===5?(790-x)/540:(x-1170)/390));
+    const horizon=638;
+    return horizon+(shape-horizon)*(.46+amp*.83)+crags*amp;
+  }
+  function draw(canvas,options={}){
+    const opt={...defaults,...options}, p=palettes[opt.palette];
+    const {line,disc,gradient,rect,fill,end,glow}=paper(canvas);
+    const t=opt.time, angle=t/32*TAU, amp=opt.height/100;
+    const rng=random(503);
+    // 天空、远日、层云
+    rect(0,0,W,660,gradient(0,625,p.sky));
+    const sunX=1116, sunY=254, sunSize=139;
+    glow(sunX,sunY,600,p.glow[0],opt.palette===2?.2:.58);
+    if(opt.palette===2){
+      const star=random(1014);
+      for(let i=0;i<76;i++) {const x=star()*W,y=star()*213;disc(x,y,.42+star()*.94,p.shine,.54+.27*sin(i+angle));}
+    }
+    disc(sunX,sunY,sunSize,gradient(sunY-sunSize,sunY+sunSize,p.sun));
+    function cloud(x,y,len,h,opacity,shift) {
+      x+=18*sin(angle+shift);
+      fill([x,y,x+len*.26,y-h*.45,x+len*.63,y-h*.55,x+len*.74,y-h,x+len*.85,y-h*.5,x+len,y,x+len*.36,y+h*.35],p.cloud,opacity);
+    }
+    cloud(-95,175,440,4,.48,0);cloud(122,185,330,1.7,.61,0);
+    cloud(968,297,492,6,.5,2);cloud(1180,281,480,9,.38,2);cloud(1201,272,428,2,.65,2);
+    cloud(701,271,318,3,.6,-1);cloud(496,262,320,6,.4,-1);
+    cloud(1310,137,382,3,.4,-2);
+    cloud(1424,103,347,5,.65,-2);cloud(-59,168,462,2,.64,0);
+    line([1310,139,1600,139],p.cloud,.4,1);
+    line([867,278,1209,278],p.cloud,.36,1.65);
+    line([46,189,380,189],p.cloud,.4,1.85);
+    // 用同一山脊向下投影，远山留白，近山逐渐增加线条对比。
+    const lake=619;
+    // 从前向后收集遮挡边界。隐藏的线段不进入导出的 SVG。
+    const visible = new Array(7);
+    let limit=new Float32Array(203).fill(H);
+    for(let j=6;j>=0;j--){
+      if(j===4) limit=limit.map(v=>min(v,lake));
+      visible[j] = limit;
+      limit=limit.map((val,i)=>min(val,ridge(j,-8+i*8,angle,amp,opt.pan)));
+    }
+    function mountain(layer){
+      const near=layer>4;
+      const count=near?208:220;
+      const width=1620;
+      const start=-10;
+      const x0=start, x1=start+width, step=width/count;
+      const ys=[],shape=[];
+      let yMin=1000, yMax=-1000;
+      for(let i=0;i<=count;i++){
+        const x=start+i*step, y=ridge(layer,x,angle,amp,opt.pan);
+        ys.push(y);shape.push(x,y);yMin=min(yMin,y);yMax=max(yMax,y);
+      }
+      const bounds=near?940:660;
+      shape.push(x1,max(yMax,bounds)+3,x0,max(yMax,bounds)+3);
+      fill(shape,gradient(yMin,near?960:min(700,yMax+65),p.hills[layer]));
+      const rows=Math.round([9,12,16,20,26,40,44][layer]*opt.lines/100);
+      const level=[.14,.19,.22,.41,.43,.57,.49][layer];
+      const maxDepth=[133,146,179,211,236,494,403][layer];
+      const at=i=>ys[max(0,min(count,i))];
+      let smooth=ys.slice();
+      for(let r=1;r<=rows;r++){
+        const frac=r/rows, depth=maxDepth*(frac*.45+frac*frac*.55);
+        const blur=frac<.37?.43:.21;
+        const pts=[];
+        let above=false, px, py;
+        function trace(){
+          if(pts.length>2) line(pts,p.light,level*(1-frac*.55),near?1.35:1.05);
+          pts.length=0;
+        }
+        const dir=layer===6?-1:1;
+        const slide=dir*depth*(.26+.15*sin(angle+layer));
+        const drift=angle*.99+r/rows*2.0+layer;
+        for(let i=0;i<=count;i++){
+          const prev=smooth[i], a=i===0?prev:smooth[i-1], b=i===count?prev:smooth[i+1];
+          smooth[i]=prev+(a+b-2*prev)*blur;
+          const x=i*step+start;
+          const delta=(smooth[i]-at(i))*.94;
+          const sx=x+sin(PI*i/count)*slide;
+          const sy=at(i)+depth+delta+depth*.14*sin(x/150+drift);
+          const show=sy<visible[layer][max(0,min(202,round((sx+8)/8)))]+22;
+          if(show&&!above&&i>0)pts.push(px,py);
+          if(show||above)pts.push(sx,sy);
+          if(!show&&above)trace();
+          above=show;px=sx;py=sy;
+        }
+        trace();
+      }
+    }
+    for(let j=0;j<5;j++)mountain(j);
+    // 日光落在水上的碎片
+    rect(0,lake,W,H-lake,gradient(lake,888,p.water));
+    for(let i=0;i<324;i++){
+      const r=rng(),y=lake+r*r*285, len=6+rng()*106, x=rng()*W+35*sin(angle+i);
+      line([x,y,x+len,y],rng()<.5?p.shine:p.waves,.12+rng()*.27,.45+rng()*(.8+2.2*r));
+    }
+    for(let i=0;i<232;i++){
+      const r=rng(), y=lake+r*r*250, wave=sin(angle*4+i*53);
+      const f=rng(), w=(3+f*145)*(1-r*.56)*(.77+.23*wave);
+      const x=sunX+(rng()-.5)*(283-r*134)+wave*(8+r*16);
+      line([x-w*.5,y,x+w*.5,y],rng()>.52?p.glow[0]:p.glow[1],.25+rng()*.61,(.4+2*r+rng()*2.2));
+    }
+    line([400,lake,1400,lake],p.shine,.62,1.7);
+    mountain(5);mountain(6);
+    // 风帆和倒影
+    const bx=920+sin(angle)*28,by=738+1.75*sin(angle*3);
+    const boat=(points,color,opacity=1)=>fill(points.map((n,i)=>n+(i%2?by:bx)),color,opacity);
+    boat([-39,-9,-12,-7,19,-7,37,-10,30,-4,20,0,-26,0],p.ink);
+    line([bx,by-79,bx,by-6],p.ink,1,1.75);
+    boat([-2,-74,-2,-11,-34,-14,-30,-27,-22,-44],p.shine);
+    boat([3,-69,3,-11,30,-14,24,-35,15,-48],opt.palette===2?p.sun[0]:'#f85029');
+    boat([2,-78,14,-75+sin(angle*6)*1.7,2,-72],p.ink);
+    line([bx-38,by-9,bx-1,by-74],p.ink,.74,.8);
+    line([bx+35,by-9,bx+2,by-69],p.ink,.55,.8);
+    for(let i=0;i<10;i++){
+      const y=by+3+i*3, w=rng()*25+6,x=bx-3+4*sin(i+angle*3);
+      line([x-w*.5,y,x+w*.5,y],i<3?p.ink:p.shine,.62-i*.053,1.8);
+    }
+    line([bx-49,by,bx+38,by],p.shine,.8,1.4);
+    // 燕群
+    for(const [x,y,s] of [[575,195,.7],[618,174,1.05],[649,184,.65],[676,152,.74],[724,159,.59]]){
+      const X=x+76*sin(angle), Y=y+12*sin(angle+s)-20;
+      const dy=3+4*sin(6*angle+x);
+      fill([X-16*s,Y-dy*s,X-8*s,Y-(dy+.8)*s,X,Y,X+8*s,Y-(dy+2)*s,X+17*s,Y-(dy+3)*s,X+9*s,Y-dy*s,X,Y+3*s,X-8*s,Y-(dy-1.4)*s],opt.palette===2?p.shine:p.ink,.89);
+    }
+    return end();
+  }
+  return {render:draw,svg:options=>draw(null,options),defaults,palettes};
+})();
+</script>
+<script id="wind-studio">
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const editor=$('wind-editor'), init=JSON.parse($('wind-initial').textContent);
+  $('workshop').appendChild(editor.content.cloneNode(true));
+  const canvas=$('art'), studio=$('studio'), play=$('play'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const palettes=Array.from(document.querySelectorAll('input[name="palette"]'));
+  const presets=[
+    {palette:0,height:38,lines:0,speed:.5,pan:-55,time:6.8},
+    {palette:1,height:76,lines:65,speed:.8,pan:50,time:14.3},
+    {palette:2,height:94,lines:120,speed:.6,pan:156,time:23.5}
+  ];
+  const defaults={...Wind.defaults};
+  const bound=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const frame = new URL(location.href).searchParams.get('frame');
+  const decode = raw => {
+    if(!raw || !/^\d{1,2},\d{1,3},\d{1,3},\d{1,2},-?\d{1,3},\d{1,5}$/.test(raw))return null;
+    const [palette,height,lines,speed,pan,ms]=raw.split(',').map(Number);
+    if(palette>2 || height<15 || height>100 || lines>150 || lines%5 || speed<1 || speed>20 || Math.abs(pan)>220 || ms>32000) return null;
+    return {palette,height,lines,speed:speed/10,pan,time:ms/1000};
+  };
+  const fromLink=decode(frame);
+  let state={...defaults,...(fromLink || init.options || {})};
+  let running= !reduce.matches && !fromLink && !init.offline, pointer=null, visible=true;
+  let frameId=0, previous=null, requested=true, flashTimer;
+  const stamp=()=>({...state,time:Math.round(state.time*1000)/1000});
+  const print=(msg)=>{
+    clearTimeout(flashTimer);
+    $('flash').textContent=msg;
+    flashTimer=setTimeout(()=>$('flash').textContent='',2600);
+  };
+  function draw(){
+    Wind.render(canvas,state);
+    requested=false;
+  }
+  function schedule(){
+    if(!frameId && !document.hidden && visible && (requested || (running&&!pointer))) frameId=requestAnimationFrame(tick);
+  }
+  function tick(now){
+    frameId=0;
+    if(!visible || document.hidden){previous=null;return;}
+    const active=running && !pointer;
+    const interval=canvas.clientWidth<600 ? 1000/18 : 1000/24;
+    if(active && previous===null) previous=now;
+    if(active && now-previous >= interval-1) {
+      const elapsed=Math.min(now-previous,120);
+      state.time=(state.time+elapsed*.001*state.speed)%32;
+      previous=now;
+      requested=true;
+    }
+    if(requested) draw();
+    schedule();
+  }
+  function mark(){requested=true;schedule();}
+  const updateSize=()=>{
+    const pixels=Math.round(canvas.clientWidth*Math.min(2,window.devicePixelRatio||1));
+    const w=bound(Math.round(pixels/16),18,110)*16;
+    if(canvas.width!==w){
+      canvas.width=w;canvas.height=w*9/16;
+      draw();
+    }
+    mark();
+  };
+  function setPlay(active){
+    running=active;previous=null;play.textContent=running?'暂停动态':'播放动态';
+    if(!running && $('example')) updateSnippet();
+    schedule();
+  }
+  function viewPosition(x){
+    state.pan=bound(Math.round(x),-220,220);
+    canvas.setAttribute('aria-valuenow',String(state.pan));
+    canvas.setAttribute('aria-valuetext',state.pan===0?'居中':(state.pan<0?'左移 ':'右移 ')+Math.abs(state.pan));
+    mark();
+  }
+  function applyControls(){
+    palettes.forEach(input=>input.checked=Number(input.value)===state.palette);
+    for (const id of ['height','speed','lines']){
+      const el=$(id), v=state[id];
+      el.value=v;
+      const label=id==='speed'?v.toFixed(1)+'×':v+'%';
+      $('out-'+id).value=label;
+      el.setAttribute('aria-valuetext',label);
+      el.style.setProperty('--at',((v-Number(el.min))/(Number(el.max)-Number(el.min))*100).toFixed(1)+'%');
+    }
+    viewPosition(state.pan);
+    updateRecipe();
+  }
+  function fixedScene(next){
+    state={...defaults,...next};setPlay(false);applyControls();draw();
+  }
+  function updateSnippet(){
+    if(!$('example'))return;
+    const settings=stamp();
+    const s='Wind.render(canvas, {\n'+Object.entries(settings)
+      .filter(([key])=>key!=='speed')
+      .map(([key,v])=>'  '+key+': '+v).join(',\n')+'\n});';
+    $('example').textContent=s;
+  }
+  function updateRecipe(){
+    if(!$('prompt'))return;
+    const {palette,lines,height,speed,pan}=state;
+    const skies=['天空从青色过渡到浅杏色，右侧一轮朱红落日，山体从雾青逐层过渡到深墨绿','天空由淡紫渐变到蜜桃色，落日浅金，远山粉紫，近山深茄色','靛蓝夜空带几颗细星，右侧一轮白月，山体由雾蓝过渡到藏蓝'];
+    const placement=height<48?'山势低缓，天空占画面近一半':height<80?'山势向两侧抬起，中央留一条远谷':'两侧山峰高耸，远山遮住天体下缘';
+    const contours=lines===0?'山体用平整的渐变色块，不加线条':('沿着山脊向下铺开'+(lines<70?'稀疏':lines>115?'细密':'均匀')+'的浅色曲线，近处每层约 '+Math.round(40*lines/100)+' 条，越靠山脚越平缓');
+    const angle=pan>32?'左岸向画面中央延伸':pan< -32?'右岸向画面中央延伸':'两岸形成一道开阔的 V 形缺口';
+    const motion=speed<.7?'轻缓':speed>1.15?'明快':'匀速';
+    $('recipe-name').textContent=Wind.palettes[palette].name+' · 16∶9';
+    $('prompt').textContent='做一幅 16∶9 横版矢量山水。'+skies[palette]+'。分七层绘制群山，'+placement+'。'+contours+'。'+angle+'，下方三分之一留给湖面，船放在画面略偏右的位置，以小帆和水面的碎光交代尺度。用'+motion+'的节奏让水光闪动、船身轻摇。横向拖动时近山位移约为远山的五倍。保留纯画面，不放文字和边框。';
+    updateSnippet();
+  }
+  function save(blob,name){
+    if(!blob){print('导出未完成，请再试一次');return;}
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download=name;link.className='link';link.textContent='保存 '+name+' · '+(blob.size/1024/1024>1?(blob.size/1024/1024).toFixed(1)+' MB':Math.ceil(blob.size/1024)+' KB');
+    const file=$('readyfile');if(file)file.replaceChildren(link);else document.body.appendChild(link);
+    link.click();
+    setTimeout(()=>{link.remove();URL.revokeObjectURL(url)},300000);
+    print('已生成 '+name);
+  }
+  async function copy(text,msg){
+    try{await navigator.clipboard.writeText(text);print(msg);}
+    catch{
+      const dlg=$('manual'), area=dlg.querySelector('textarea');
+      area.value=text;
+      if(!dlg.open)dlg.showModal();
+      area.focus();area.select();
+    }
+  }
+  // 只使用本实验自带的脚本、样式与控件模板，离线版不需要访问原网站。
+  const openDoc='<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>风的等高线</title>';
+  const closeScript='</scr'+'ipt>';
+  function editableFile(){
+    const script=(id,content)=>'<script id="'+id+'">\n'+content+'\n'+closeScript;
+    const data=JSON.stringify({offline:true,options:stamp()});
+    return openDoc+'\n<style id="wind-style">'+$('wind-style').textContent+'</style></head>\n'+
+      '<body><main class="wrap"><section id="studio"><div class="bar intro"><h1>风的等高线</h1><p>离线画布 · Sylan</p></div><div id="workshop"></div></section></main>\n'+
+      '<template id="wind-editor">'+editor.innerHTML+'</template>\n'+
+      '<script type="application/json" id="wind-initial">'+data+closeScript+'\n'+
+      script('wind-engine',$('wind-engine').textContent.trim())+'\n'+
+      script('wind-studio',$('wind-studio').textContent.trim())+'\n</body></html>';
+  }
+  function staticCode(){
+    return openDoc+'\n<style>body{margin:0}canvas{display:block;width:100%;height:auto}</style></head>\n'+
+      '<body><canvas id="picture" width="1600" height="900" aria-label="风的等高线"></canvas>\n<script>\n'+
+      $('wind-engine').textContent.trim()+'\nWind.render(document.getElementById("picture"), '+JSON.stringify(stamp())+');\n'+closeScript+'\n</body></html>';
+  }
+  $('png').onclick=()=>{
+    const big=document.createElement('canvas');big.width=3200;big.height=1800;
+    const settings=stamp(), btn=$('png');
+    btn.disabled=true;
+    try{
+      Wind.render(big,settings);
+      big.toBlob(blob=>{btn.disabled=false;save(blob,'风的等高线-'+Wind.palettes[settings.palette].name+'.png');},'image/png');
+    }catch{btn.disabled=false;print('导出未完成，请尝试保存 SVG');}
+  };
+  $('svg').onclick=()=>{
+    const vector=Wind.svg(stamp());
+    save(new Blob([vector],{type:'image/svg+xml;charset=utf-8'}),'风的等高线-'+Wind.palettes[state.palette].name+'.svg');
+  };
+  $('source').onclick=()=>save(new Blob([editableFile()],{type:'text/html;charset=utf-8'}),'风的等高线.html');
+  $('close-manual').onclick=()=>$('manual').close();
+  $('share').hidden=Boolean(init.offline)||!/^https?:$/.test(location.protocol);
+  $('share').onclick=()=>{
+    const s=stamp(), url=new URL(location.href);
+    url.search='';url.hash='';
+    url.searchParams.set('frame',[s.palette,s.height,s.lines,Math.round(s.speed*10),s.pan,Math.round(s.time*1000)].join(','));
+    copy(url.toString(),'画面链接已复制，访问权限保持不变');
+  };
+  if($('copy-prompt')){
+    $('copy-prompt').onclick=()=>copy($('prompt').textContent,'创作指令已复制');
+    $('copy-code').onclick=()=>{updateSnippet();copy(staticCode(),'已复制完整的 HTML 代码');};
+    $('example').closest('details').addEventListener('toggle',updateSnippet);
+  }
+  play.onclick=()=>setPlay(!running);
+  $('reset').onclick=()=>{fixedScene(defaults);print('已还原初始画面');};
+  palettes.forEach(el=>el.onchange=()=>{if(el.checked){state.palette=Number(el.value);updateRecipe();mark();}});
+  for(const id of ['height','lines','speed']){
+    $(id).oninput=e=>{
+      const value=Number(e.target.value);
+      state[id]=value;applyControls();
+    };
+  }
+  $('speed').onchange=()=>{if(!running)print('风速已调整，播放动态即可预览');};
+  canvas.addEventListener('pointerdown',e=>{
+    if(pointer||e.button!==0)return;
+    pointer={id:e.pointerId,x:e.clientX,pan:state.pan};
+    canvas.setPointerCapture(e.pointerId);
+    previous=null;
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!pointer||pointer.id!==e.pointerId)return;
+    viewPosition(pointer.pan+(e.clientX-pointer.x)*860/Math.max(1,canvas.clientWidth));
+  });
+  function endMove(e){
+    if(!pointer||pointer.id!==e.pointerId)return;
+    pointer=null;previous=null;updateRecipe();schedule();
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,endMove);
+  canvas.addEventListener('keydown',e=>{
+    const step=e.shiftKey?42:12;
+    const keys={ArrowLeft:state.pan-step,ArrowRight:state.pan+step,ArrowUp:state.pan+step,ArrowDown:state.pan-step,Home:-220,End:220};
+    if(Object.hasOwn(keys,e.key)){e.preventDefault();viewPosition(keys[e.key]);updateRecipe();}
+    else if(e.key===' '){e.preventDefault();if(!e.repeat)setPlay(!running);}
+  });
+  document.querySelectorAll('[data-scene]').forEach(btn=>{
+    const scene=presets[Number(btn.dataset.scene)];
+    Wind.render(btn.querySelector('canvas'),scene);
+    btn.onclick=()=>{
+      fixedScene(scene);
+      studio.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+      canvas.focus({preventScroll:true});
+      print('已载入'+Wind.palettes[state.palette].name+'参数');
+    };
+  });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;previous=null;schedule();}).observe(canvas);
+  }
+  if('ResizeObserver' in window)new ResizeObserver(updateSize).observe(canvas);
+  else window.addEventListener('resize',updateSize);
+  reduce.addEventListener?.('change',event=>{if(event.matches)setPlay(false);});
+  document.addEventListener('visibilitychange',()=>{previous=null;schedule();});
+  applyControls();setPlay(running);updateSize();draw();
+})();
+</script>
+</body>
+</html>

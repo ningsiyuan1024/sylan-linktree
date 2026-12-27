@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="从公开商品、工单和访谈里，比较小生意的买家、成本和交付方式。挑一个方向，写下第一份邀约，带着真实反馈回来复盘。">
+    <title>有门生意 · 才华工坊</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20x='1'%20y='1'%20width='30'%20height='30'%20rx='6'%20fill='%23c33816'/%3E%3Cpath%20fill='white'%20d='M8%2025V14a8%208%200%200%201%2016%200v11h-4V14a4%204%200%200%200-8%200v11z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./style.css">
+    <script defer src="./cases.js"></script>
+    <script defer src="./ledger.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a href="#content" class="skip">跳至正文</a>
+    <header class="top wrap">
+      <a class="brand" href="../" aria-label="Sylan · 有门生意，返回才华工坊" title="返回才华工坊">
+        <i>Sylan</i><span aria-hidden="true">/</span><b>有门生意</b>
+      </a>
+      <nav aria-label="有门生意">
+        <a href="#home">案例库</a>
+        <a href="#story">本期专题</a>
+        <a href="#log">试单笔记</a>
+      </nav>
+      <div class="actions">
+        <a href="#saved" id="saves">收藏</a>
+        <button class="primary" id="add" type="button">记线索</button>
+      </div>
+    </header>
+    <div class="wrap privacy" id="warning" role="alert" hidden>浏览器无法保存记录。离开前请在「试单笔记」导出备份。</div>
+    <main id="content" class="wrap" tabindex="-1">
+      <noscript>本页需要 JavaScript 来打开案例、比较方向和编辑试单笔记。</noscript>
+    </main>
+    <aside class="tray" id="tray" aria-label="待比较的方向" hidden></aside>
+    <footer class="wrap">
+      <a href="../">才华工坊</a>
+      <span>有门生意</span>
+      <button id="guide" class="text" type="button">收录标准与数据说明</button>
+    </footer>
+    <dialog aria-labelledby="dialogTitle" id="pop">
+      <div class="dialogtop">
+        <h2 id="dialogTitle"></h2>
+        <button type="button" id="close" aria-label="关闭窗口">×</button>
+      </div>
+      <div id="dialogbody"></div>
+    </dialog>
+    <div id="status" role="status" aria-live="polite"></div>
+  </body>
+</html>

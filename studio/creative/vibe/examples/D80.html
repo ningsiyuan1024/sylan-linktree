@@ -1,0 +1,560 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#faf9f5"><title>斜率图 · 交互演示</title>
+<style>:root{--ink:#22231f;--muted:#696a62;--paper:#faf9f5;--line:#dcdcd4;--red:#c6401c;--sand:#eeede7;--cn:"PingFang SC","Noto Sans CJK SC","Microsoft Yahei",sans-serif;--serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,serif;--latin:Bodoni,Georgia,serif;font:15px/1.65 VInter,Arial,var(--cn);background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}button,input,a,summary{font:inherit;color:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer;background:transparent;border:0;margin:0;padding:0;display:inline-flex;justify-content:center;align-items:center;gap:.5em;white-space:nowrap;transition:color .18s,background .18s}button:disabled{opacity:.36;cursor:default}button,summary,a{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--red);outline-offset:3px}.stage :focus-visible{outline:2px solid #fc6;outline-offset:-3px}svg{display:block;flex:none}img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}::selection{background:#f3caae}button:hover:not(:disabled),a:hover,summary:hover{color:var(--red)}
+.wrap{width:min(1240px,90%);margin:auto}header{border-bottom:1px solid var(--line)}header .wrap{height:82px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr}#brand{justify-self:start;font:700 21px/1 var(--serif);letter-spacing:.02em;gap:9px}#brand b{font:italic 700 34px/1 Georgia,serif;letter-spacing:-1.9px}#brand svg{color:var(--red)}nav{display:flex;gap:37px;height:100%}nav button{font-size:15px;gap:8px;color:var(--muted);position:relative}nav button[aria-current]{color:var(--ink);font-weight:700}nav button[aria-current]:after{content:'';position:absolute;height:2px;bottom:-1px;left:0;right:0;background:var(--red)}.tools,.caption>div,.locator>div{display:flex;align-items:center;gap:12px}.tools{justify-self:end;gap:13px}.tools button,.caption button,.locator button{min-height:36px;min-width:31px}#search{background:var(--sand);border-radius:6px;width:128px;font-size:13px;color:#62635c;justify-content:space-between;padding:0 10px;gap:8px}#search span{margin-right:auto}kbd{font:13px VInter;color:#82837a}
+.locator{display:flex;align-items:center;gap:12px;height:76px;color:var(--muted);font-size:13px}.locator>div{margin-left:auto;color:var(--ink);font:12px VInter;letter-spacing:.08em}.locator>div span{font-variant-numeric:tabular-nums}.locator #classify:before{content:'/';margin-right:12px;color:#afafa4}
+article{display:grid;grid-template-columns:1.56fr 1fr;grid-template-rows:auto 1fr;column-gap:clamp(32px,4.3vw,72px);align-items:start}#visual{grid-area:1/1/3/2;min-width:0}#word,#body{grid-column:2}#word{padding:5px 0 20px;position:relative}#word h1{font:700 clamp(32px,3.2vw,46px)/1.36 var(--serif);letter-spacing:.025em;margin:0 30px 5px 0}#word em,.serif{font:italic 23px/1.3 var(--latin);color:var(--red)}#save{position:absolute;right:0;top:7px;width:34px;height:40px;border:1px solid var(--line);border-radius:20px}#save[aria-pressed=true],#mark[aria-pressed=true]{color:var(--red)}#save[aria-pressed=true] svg{fill:currentColor}
+#body>p{font-size:16px;line-height:1.82;text-align:justify}.diff{border-top:1px solid var(--line);margin:22px 0 19px;padding-top:17px;font-size:14px;color:#54564f;line-height:1.8}.diff h3,.smallcap{font-size:13px;color:var(--ink);margin:0 0 6px;font-weight:700}.diff h3 span{font-weight:400;color:var(--muted);margin-right:10px}.jump{display:inline-flex;align-items:center;gap:4px;border-bottom:1px solid #c7c6bd;line-height:1.5}
+details{border-block:1px solid var(--line);font-size:14px}summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none;font-weight:500;padding:13px 0}summary::-webkit-details-marker{display:none}summary svg:last-child{margin-left:auto}details[open] summary svg:last-child{transform:rotate(45deg)}details p{line-height:1.8;color:#485047}details button{margin:10px 0 16px;padding:7px 12px;background:var(--ink);color:white;font-size:12px;border-radius:4px}details button:hover:not(:disabled){color:#ffd5ad}.refs,.related{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap;font-size:12px;margin-top:16px}.refs>span,.related>span{color:var(--muted)}.refs a{overflow-wrap:anywhere}.related{font-size:13px}.related a{font-weight:500}
+.stage{container-type:inline-size;position:relative;overflow:hidden;aspect-ratio:1.55;background:var(--sand);isolation:isolate;border-radius:5px;user-select:none;-webkit-user-select:none}.stage>*{font-size:2.2cqw}.caption{display:flex;justify-content:space-between;gap:6px;align-items:center;color:var(--muted);font-size:13px;padding:10px 0 0}.caption>div{gap:12px}.caption button{font-size:13px}.caption button+button{border-left:1px solid var(--line);border-radius:0;padding-left:14px;min-height:19px}#control{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 20px;border-bottom:1px solid var(--line);padding:13px 0;min-height:60px;font-size:13px}#control:empty{display:none}.range,.range output{display:flex;align-items:center;gap:12px;white-space:nowrap}.range{flex:1;max-width:440px;justify-content:center}.range output{font-variant-numeric:tabular-nums;min-width:3em;justify-content:flex-end}.range input{width:100%;min-width:48px;max-width:290px;margin:0;accent-color:var(--ink);height:28px;cursor:pointer}.seg{display:flex;align-items:center;gap:3px}.seg button,.change{min-height:33px;padding:3px 13px;color:var(--muted);font-size:13px;border-radius:4px}.seg button[aria-pressed=true]{background:var(--ink);color:white}.seg button[aria-pressed=true]:hover{color:white}.change{border:1px solid var(--line)}#explain{font-size:14px;line-height:1.78;border-left:2px solid var(--red);padding:0 0 0 14px;margin-top:12px;color:#494b43}
+#toc{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;border-top:1px solid var(--line);padding:24px 0 38px;margin-top:35px}#toc a{display:block;font-size:14px}#toc .stage{margin-bottom:11px;border-radius:3px;pointer-events:none}#toc a[aria-current]{color:var(--red);font-weight:700}#toc a[aria-current] .stage{outline:2px solid var(--red);outline-offset:3px}#toc small{font:11px VInter;color:var(--muted);margin-right:9px}#toc a:hover .stage{opacity:.85}footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);height:64px;color:var(--muted);font-size:12px}
+dialog{color:inherit;background:var(--paper);border:none;border-radius:9px;max-width:min(620px,94vw);width:100%;padding:0;max-height:88vh;max-height:88dvh;overscroll-behavior:contain}dialog::backdrop{background:#17171085;backdrop-filter:blur(5px)}body:has(dialog[open]){overflow:hidden}.dhead,.lookup{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:3}.close{width:36px;height:36px;margin-left:auto}.lookup input{min-width:0;flex:1;border:0;background:none;font-size:16px;outline:none}.res{padding:8px 16px 18px}.res a{display:flex;gap:15px;align-items:center;padding:10px;border-radius:5px}.res a:hover,.res a.hot{background:var(--sand)}.res a small{font-size:12px;color:var(--muted);margin-left:auto}.res a em{color:var(--muted);font:italic 16px Georgia}.res p{padding:22px;color:var(--muted);font-size:14px}.info{padding:14px 26px 36px;font-size:14px;line-height:1.75}.info h3{font:700 23px var(--serif);margin:15px 0}.info p{margin:9px 0;color:#53554e}.info strong{color:var(--ink);margin-right:8px}.info a{color:var(--red)}.info section{padding:13px 0;border-bottom:1px solid var(--line)}.info h4{font-size:16px;margin:0}.info small{color:var(--muted)}.info .credits{font-size:12px}.filter{display:flex;flex-wrap:wrap;gap:8px;padding:14px 23px 2px}.filter button{font-size:12px;border:1px solid var(--line);padding:5px 10px;border-radius:16px}.filter button.on{background:var(--ink);color:white}#snack{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;font-size:13px;padding:11px 18px;border-radius:6px;pointer-events:none;z-index:100}#snack:empty{display:none}
+.fill,.demo,.artnote{position:absolute;inset:0}.demo{overflow:hidden}.artnote{pointer-events:none;z-index:8}.badge{position:absolute;background:#20211eeb;color:white;padding:.65cqw 1.55cqw;line-height:1.55;font-size:2.1cqw;border-radius:3px;white-space:nowrap}.gradient{background:linear-gradient(transparent 55%,#0008)}.move{touch-action:none;cursor:crosshair}.lens{border-radius:50%;box-shadow:0 0 0 .35cqw white,0 .6cqw 2.3cqw #0004;overflow:hidden;position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:30%;aspect-ratio:1;background:#29231e}.lens img{position:absolute;max-width:none;object-fit:cover}.lens:after{content:"";position:absolute;inset:0;border:1.25cqw solid #fff2;border-radius:50%}.lens b{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);color:white;background:#15130ecc;font:500 2cqw/1.7 VInter;padding:0 1.25cqw;border-radius:2cqw}.demo input.slide{position:absolute;inset:0;width:100%;opacity:0;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y}.demo:has(.slide:focus-visible){outline:3px solid #ffd07c;outline-offset:-4px}.divide{height:100%;width:.3cqw;background:white;position:absolute;top:0;display:grid;align-items:center;justify-content:center;pointer-events:none}.divide i,.overBtn{display:grid;place-items:center;background:white;color:#222;border-radius:100%;width:6.5cqw;aspect-ratio:1;box-shadow:0 .3cqw 1.3cqw #0002}.divide svg,.overBtn svg{width:3.5cqw;height:3.5cqw}.gallery{background:#e7e5dc;padding:4.6cqw 4.5cqw;display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;grid-template-rows:9cqw 1fr 3cqw}.gallery h3{grid-column:1/-1;font:italic 6cqw/1 var(--latin);letter-spacing:-.16cqw}.gallery button{height:100%;min-height:0;overflow:hidden;position:relative;cursor:zoom-in}.gallery button img{transition:transform .45s}.gallery button:hover img{transform:scale(1.06)}.gallery button svg{position:absolute;right:1.4cqw;bottom:1.5cqw;width:3cqw;height:3cqw;color:white;filter:drop-shadow(0 1px 4px #2229)}.gallery span{font:1.85cqw VInter}.overBtn{position:absolute;top:50%;transform:translateY(-50%);min-width:34px;background:#fffffff0}.strips{display:flex;gap:.6cqw}.strips button{flex:1;min-width:0;overflow:hidden;position:relative;transition:flex .46s cubic-bezier(.2,.7,.3,1)}.strips button[aria-pressed=true]{flex:4.9}.strips button span{position:absolute;left:1.75cqw;bottom:2cqw;font:2cqw VInter;color:white;text-shadow:0 1px 5px black}.strips img{min-width:0}.strips button:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 70%,#0005);z-index:-1}.viewer{max-width:100vw;width:100vw;height:100dvh;max-height:100dvh;background:#11120f;color:white;border-radius:0}.viewer[open]{display:grid;grid-template-rows:68px minmax(0,1fr) 70px;align-items:center;justify-items:center}.viewer img{width:94vw;object-fit:contain}.viewer>div{display:flex;gap:18px;align-items:center;font-size:14px}.viewer button{width:44px;height:44px}.viewer .close{position:absolute;top:12px;right:3%}.viewname{font-size:15px}
+.mono{font-family:VInter,Arial,var(--cn);font-variant-numeric:tabular-nums;letter-spacing:.05em}.lightstage{background:#191915;color:#f3ece1;display:flex}.tile{background-size:306% 306%;height:100%;aspect-ratio:1;position:relative;flex:none}.lamp{flex:1;display:grid;grid-template-rows:1fr auto;padding:3cqw 1cqw 4cqw;align-items:center;justify-items:center;text-align:center;color:#e8d9bc;font-size:2.1cqw}.lamp svg{width:100%;height:auto}.paint{display:flex;gap:1.6cqw;background:#e8e4d8}.paint>div:last-child{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;font:italic 3.7cqw var(--latin)}.paint button.tile{width:87%;height:auto;border-radius:50%;box-shadow:0 0 0 .35cqw white;margin-bottom:3cqw;cursor:zoom-in}.paint .tile:first-child{cursor:crosshair}.paint small{font:1.9cqw var(--cn);margin-top:1cqw}.focus{position:absolute;width:18%;height:18%;border:2px solid white;box-shadow:0 0 0 1px #34363270;transform:translate(-50%,-50%);pointer-events:none}.hintTag{font-size:1.65cqw;text-transform:uppercase;letter-spacing:.1em}.chartbtn{position:absolute;left:7%;width:86%;height:28%;cursor:pointer}
+@media(max-width:1080px){.wrap{width:93%}header .wrap{height:70px}nav{gap:23px}#search{width:98px}#search kbd{display:none}.tools{gap:6px}article{grid-template-columns:1.35fr 1fr}#word{padding:0 0 14px}#word em{font-size:20px}.locator{height:61px}#body>p{font-size:15px}.diff{margin:16px 0;padding-top:12px}#toc{gap:13px}.refs,.related{margin-top:11px}}
+@media(max-width:820px){.wrap{width:min(92%,660px)}header .wrap{height:auto;grid-template-columns:1fr auto;grid-template-rows:59px 47px}#brand{font-size:18px;gap:6px}#brand svg{width:26px}#brand b{font-size:29px}nav{grid-area:2/1/3/3;justify-content:space-around;gap:0}nav button{width:33%;font-size:14px}.tools{gap:9px}#search{background:none;padding:0;width:auto;justify-content:center;color:var(--ink)}#search span{display:none}article{display:flex;flex-direction:column;gap:0;align-items:stretch}#word h1{font-size:31px;line-height:1.32;margin-bottom:2px}#word em{font-size:19px}#word{padding:0 0 16px}#body{margin-top:18px}.locator{height:55px;font-size:12px}.locator>div{gap:6px;font-size:11px}.locator #classify:before{margin-right:9px}.locator{gap:9px}.stage{border-radius:4px}.stage .badge{font-size:max(2.1cqw,10px)}.caption,.caption button{font-size:12px}.caption>div{gap:7px}.caption button+button{padding-left:9px;min-width:30px}#control{min-height:50px;padding:9px 0;gap:5px 9px}.seg button,.change{font-size:12px;padding:5px 10px}#toc{grid-template-columns:1fr;padding:13px 0 26px;margin-top:26px;gap:0}#toc a{display:flex;align-items:center;gap:12px;padding:8px 0}#toc small{margin-right:0}#toc a[aria-current]:after{content:"阅读中";font-size:11px}#toc .stage{width:73px;margin:0}.refs{font-size:12px}.refs,.related{gap:6px 11px;margin-top:14px}.stage .divide i{width:9cqw}.overBtn svg,.divide svg{width:5cqw;height:5cqw}.stage .hintTag{font-size:2cqw}.lamp{font-size:2.5cqw}.dhead,.lookup{padding:10px 14px}.res a{gap:8px}.res a em{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.res a small{font-size:10px}.res{padding:6px 8px 12px}.info{padding:10px 18px 20px}.filter{padding:10px 16px}.res a{font-size:14px}.caption>span{max-width:66%}.range{gap:7px;font-size:12px}.range input{max-width:42vw}.tools button{min-width:32px}.stage .slide{touch-action:none}}
+@media(max-width:370px){#word h1{font-size:27px}.seg button,.change{font-size:11px;padding:4px 7px}.range input{max-width:30vw}.locator>div{gap:0}.res a em{display:none}.caption button{font-size:11px}.locator{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.paint>button.tile{width:auto;border-radius:0;height:100%;margin:0;box-shadow:none;min-width:0}
+.paint>div:last-child{min-width:0}.paint>div button.tile{width:83%}
+.range input{width:0;flex:1 1 0;min-width:44px}.range output{min-width:4.6em}
+#control:has(#ot) .range{flex:1 1 198px;max-width:320px}
+#control:has(#ot) .range output{min-width:5em}
+#hero:has(.gradient){touch-action:pan-y}
+#body>p{text-wrap:pretty;text-align:left}.diff{text-wrap:pretty}
+.pairBox{margin-top:12px;padding:17px;background:#efeee8;border-radius:4px}.pairBox h3{font-size:14px;margin-bottom:12px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo figcaption{margin-top:7px;font-size:13px}.pairBox p{font-size:14px;margin-top:10px;color:#4b4d45}
+#pair[aria-pressed=true]{color:var(--red)}
+#toc .overBtn,.duo .overBtn{min-width:0}.duo .badge,#toc .badge{font-size:2.3cqw}
+#hero .lamp svg{max-height:48cqw}
+@media(max-width:820px){.caption{flex-wrap:wrap}.caption>span{max-width:100%;width:auto}.caption>div{gap:9px;margin-left:auto}.pairBox{padding:13px}.duo{gap:7px}.duo figcaption{font-size:12px}#control:has(#ot) .range{flex-basis:100%}#hero .lens b{font-size:2.7cqw}#hero .divide i{width:9cqw}}
+@media(max-width:480px){.caption>span{font-size:12px}.caption>div{gap:9px}.caption>div button{min-height:32px}.caption>div button+button{padding-left:9px}.caption{row-gap:0;padding-top:6px}}
+details.read{border-top:0}.read p{padding:0 0 15px}.lens{box-shadow:0 0 0 .3cqw white,0 .6cqw 3cqw #0005}
+@media(max-width:480px){#word h1{font-size:30px}.caption button{font-size:12px}}
+
+html{background:#faf9f6;color:#20211d;font-family:VInter,var(--cn)}body{margin:0}
+#visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(193px,29%);gap:20px;align-items:center;padding:18px;min-height:min(100dvh,490px);max-width:950px;margin:auto}
+#hero{width:100%;max-height:none}
+aside{display:flex;flex-direction:column;gap:15px;min-width:0;align-items:stretch}
+#instruction{font-size:14px;line-height:1.65;font-weight:500;color:#282925}
+#control{margin:0;border:0;padding:0;min-height:0;display:flex;flex-wrap:wrap;gap:8px}
+#control:empty{display:none}
+#control .range{display:grid;grid-template-columns:auto 1fr auto;align-items:center;font-size:12px;flex-basis:100%;width:100%;max-width:none}
+#control .range input{display:block;grid-column:1/-1;grid-row:2;width:100%;max-width:none;height:22px;margin:0}
+#control .range output{grid-column:3;grid-row:1;text-align:right}
+#control .seg{max-width:100%;display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center;padding:2px}
+#control .seg button,#control .change{font-size:12px;padding:6px 7px;min-height:30px}
+.caption{display:flex;justify-content:flex-start;gap:10px;border-top:1px solid #d9dbd3;padding:9px 0 0}
+.caption button{font-size:12px;min-height:32px;padding:3px 0;gap:4px}
+.caption button+button{padding-left:10px}
+.caption button:last-child{margin-left:auto;min-width:33px}
+.caption button[aria-pressed=true]{color:#b93b19}
+#explain{padding:8px 0 0;margin:0;border:0;background:transparent;font-size:12px;line-height:1.6;color:#545548}
+#pairBox{position:fixed;inset:0;z-index:10;margin:0;background:#f4f3ee;border:0;border-radius:0;padding:12px 18px;overflow:auto}
+#pairBox h3{font-size:15px;margin:4px 0 11px}
+#pairBox .duo{max-width:min(800px,182vh);margin:auto}
+#pairBox p{margin:8px 0;font-size:13px}
+#pairBox .back{float:right;padding:4px 10px;min-height:28px;background:#e6e5de;border-radius:5px;font-size:12px}
+#pairBox[hidden],#explain[hidden]{display:none}
+@media(max-width:615px){
+ #visual{display:flex;flex-direction:column;gap:9px;align-items:stretch;min-height:0;max-width:min(100%,495px);padding:10px 13px}
+ #hero{max-width:min(100%,calc(155dvh - 245px));margin:auto}
+ aside{gap:6px}#control{gap:7px}
+ #control .range,#control:has(#ot) .range{display:flex;flex-basis:100%;align-items:center;min-height:26px}
+ #control .range input{width:0;flex:1;min-width:44px}#instruction{font-size:12px;line-height:1.5}
+ .caption{padding-top:2px}#control .seg button,#control .change{padding:4px 7px;min-height:28px}
+ #explain{padding:0 0 4px}#pairBox{padding:12px}
+}
+@media(max-width:335px){#control .seg button,#control .change{padding:4px 5px;font-size:11px}}
+body{background:#fbfaf7}#visual{max-width:660px;padding:6px 10px;display:flex;flex-direction:column;gap:4px;min-height:0;align-items:stretch;justify-content:center;height:100dvh;overflow:auto}#hero{min-height:0;max-height:calc(100dvh - 102px);flex:0 1 auto;align-self:center;width:min(100%,calc((100dvh - 98px)*1.55))}aside{gap:2px}#control{justify-content:center}#instruction{font-size:12px;line-height:1.3;text-align:center}#control .range{max-width:440px}#control .range input{height:17px}#control .seg button,#control .change{padding:3px 5px;min-height:26px;font-size:12px}.caption{justify-content:center;padding-top:1px;gap:9px}.caption button{min-height:25px;font-size:12px}#visual:has(#explain:not([hidden])),#visual:has(#pairBox:not([hidden])){justify-content:flex-start}#visual:has(#explain:not([hidden])) #hero{flex-shrink:0}</style></head><body><main id="visual">
+<div class="stage" id="hero"></div>
+<aside><p id="instruction"></p><div id="control"></div>
+<div class="caption"><button id="mark" aria-pressed="false"></button><button id="pair" aria-pressed="false"></button><button id="reset" aria-label="重置演示" title="重置演示"></button></div>
+<div id="explain" hidden></div></aside><div hidden class="pairBox" id="pairBox"></div>
+</main>
+<dialog id="modal" aria-label="大图预览"></dialog><script>const DB={"media":{},"credits":{},"items":{"9":{"cn":"斜率图","hint":"选一个类别，沿线读两端数值","observe":"选中“摄影”。借阅量从 42 本增至 76 本，超过“建筑”。两条线相交表明排序互换，交点位置不能当作实际反超日期。","pair":["同一组借阅数据","摄影上升","建筑下降","斜率与颜色分别表达变化和选中状态。切换高亮不会改变任何数据的位置或连线方向。"],"credit":""}}};
+const $=s=>document.getElementById(s),{items,media,credits,studies,rules,standards}=DB,book=['Coding','Design','Image'],art=['交互','设计','图像'],num=n=>String(n).padStart(2,'0'),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const paths={search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',save:'M6 3h12v18l-6-4-6 4z',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.4',list:'M4 6h1m4 0h12M4 12h1m4 0h12M4 18h1m4 0h12',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',mark:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',reset:'M3 4v6h6M4 9a8.5 8.5 0 1 1 0 7',copy:'M9 9h11v12H9zM4 15V3h11',plus:'M5 12h14M12 5v14',close:'M5 5l14 14M19 5L5 19',quote:'M3 13V6h7v7l-4 5m8-5V6h7v7l-4 5M3 13h7m4 0h7',wide:'M9 7l-5 5 5 5m6-10 5 5-5 5',expand:'M13 4h7v7M11 20H4v-7M20 4l-7 7M4 20l7-7',Coding:'M7 6l-5 6 5 6m10-12 5 6-5 6M14 3 10 21',Design:'M3 3h18v18H3zM3 10h18m-11 0v11',Image:'M3 4h18v16H3zM3 17l6-7 6 7m-2-2 4-5 4 5M16 8h.1'};
+const icon=(n,s=19)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]}"/></svg>`;
+let i=9,marked=false,st={},saved=new Set(),timer,view=0,origin,tt=0;
+
+const photo={flower:'大丽花',arch:'建筑曲面',tower:'灯塔',wall:'白墙',lane:'小巷',tree:'孤树',leaf:'龟背竹',road:'公路',glass:'玻璃杯',falls:'瀑布'},img=(k,style='')=>`<img alt="${photo[k]||''}" draggable="false" src="${media[k]}" style="${style}">`,abs='position:absolute;',badge=(s,x,y)=>`<span class="badge" style="left:${x}%;top:${y}%">${s}</span>`,svg=(body,vb='0 0 620 400')=>`<svg viewBox="${vb}" width="100%" height="100%" class="fill" aria-hidden="true">${body}</svg>`,txt=(x,y,s,size=14,color='#1d2631',at='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}" ${at}>${s}</text>`,line=(x,y,X,Y,c,w=1,d='')=>`<path d="M${x},${y} L${X},${Y}" fill="none" stroke="${c}" stroke-width="${w}" ${d}/>`,bt=(cmd,body,lab,cl='',css='')=>`<button type="button" class="${cl}" data-cmd="${cmd}" aria-label="${lab}" style="${css}">${body}</button>`;
+let idg=0;function tones(j,fog){
+ let t=fog/100*[.94,.73,.53,.27,0][j],c=a=>'rgb('+a.map((q,l)=>Math.round(q+([238,213,173][l]-q)*t)).join(',')+')';return [c([25,60,61]),c([63,90,86])]
+}
+function ridge(fog){
+ const col=(a,b,t)=>'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*t)).join(',')+')',sky=[238,213,173];let s='<defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#8aa6a8"/><stop offset=".56" stop-color="#f5d8ad"/><stop offset="1" stop-color="#d8b286"/></linearGradient></defs><rect width="620" height="400" fill="url(#dawn)"/><circle cx="395" cy="105" r="36" fill="#fff0cd"/>';
+ let seed=6412;const rng=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let j=0;j<5;j++){
+ let [bg,fg]=tones(j,fog),c='var(--bg)',c2='var(--fg)',p=[],y0=[159,205,239,293,350][j],rough=0;
+ s+='<g data-layer="'+j+'" style="--bg:'+bg+';--fg:'+fg+'">';
+ for(let x=0;x<=620;x+=2){
+ rough=rough*.79+(rng()-.5)*5;
+ let y=Math.round(y0+Math.sin(x*.014+j*2.4)*31+Math.sin(x*.041+j*1.9)*7+Math.sin(x*.026+j*7)*10+rough);
+ p.push([x,y])}
+ s+='<path fill="'+c+'" d="M'+p.join(' L')+' L620,400H0Z"/>';
+ for(let n=2;n<p.length-8;n+=6){let [x,y]=p[n];if(p[n+4][1]>y+2)s+='<path d="M'+x+','+y+' l-35,59 22,-21 21,'+(p[n+4][1]-y-38)+'Z" fill="'+c2+'" opacity=".44"/>'}
+ if(j>1)for(let [x,y] of p){let h=rng()**3*[0,0,9,18,37][j]+1;s+='<path transform="translate('+x+' '+(y+4)+') scale('+h/40+')" fill="'+c+'" d="M-10 1l5-13-3 2 5-12-2 1 5-19 6 20-3-2 6 13-4-2 6 12Z"/>'}
+ s+='</g>'}
+ return svg(s.replaceAll('dawn','dawn'+(++idg)))
+}
+const defs=[{x:40,y:40,z:2},{p:47,v:0},{},{v:0},{v:1},{n:30},{t:-4,k:0},{v:0,g:0},{v:1},{v:0},{v:1},{v:2},{n:1},{n:78},{v:0,p:0}];
+const frame=k=>`<div class="demo" data-kind="${k}">`;
+function render(k,a,small=false){
+ let {x,y,z,v,n,g,t,p}=a,b='',list=items[k].credit.split(' '),r=items[k],lab=r.cn;
+ if(k===0){
+ let l=100*z/.3;
+ b=img('flower')+`<div class="lens" style="left:${x}%;top:${y}%"><img alt="" src="${media.flower}" style="width:${l}%;height:${l/1.55}%;left:${50-l*x/100}%;top:${50-l/1.55*y/100}%"><b>${z}×</b></div>`;
+ }else if(k===1)b=img('tower','object-position:50% 35%')+`<div class="fill" style="clip-path:inset(0 ${100-p}% 0 0)">`+img('tower',`filter:grayscale(1);object-position:50% 35%;transform:translateY(${v?-8:0}%) scale(${v?1.16:1})`)+`</div><div class="divide" style="left:${p}%"><i>${icon('wide')}</i></div>`+badge('黑白',3,86)+badge('原色',85,86)+'<input aria-label="对比线位置" class="slide" type="range" min="1" max="99" value="'+p+'" data-var="p">';
+ else if(k===2)b='<div class="fill gallery"><h3>Structures</h3>'+list.map((m,j)=>bt('open'+j,img(m)+icon('expand'),'预览'+photo[m])).join('')+list.map((m,j)=>'<span>0'+(j+1)+'　'+photo[m]+'</span>').join('')+'</div>';
+ else if(k===3)b=img(list[v])+'<div class="fill gradient"></div>'+bt('prev',icon('prev'),'上一张','overBtn','left:3%')+bt('next',icon('next'),'下一张','overBtn','right:3%')+`<span class="mono" style="position:absolute;bottom:6%;left:6%;color:white;font-size:2.4cqw">${num(v+1)}　/　04　　${photo[list[v]]}</span>`;
+ else if(k===4)b='<div class="fill strips">'+list.map((m,j)=>`<button aria-label="展开${photo[m]}" data-cmd="v${j}" aria-pressed="${v===j}">${img(m)}<span>0${j+1}</span></button>`).join('')+'</div>';
+ else if(k===5)b=`<div class="fill" style="background:#ee552b;color:#161712"><div style="position:absolute;inset:0 0 0 0">${img('arch','object-position:50% 65%')}</div><div style="position:absolute;inset:0;background:linear-gradient(180deg,#1011114d,transparent 50%,#18181477)"></div><div style="position:absolute;left:5%;top:6%;color:white;font:700 2.15cqw VInter">Architecture<br>in Focus</div><div class="mono" style="position:absolute;right:5%;top:6%;color:white;font-size:1.95cqw">10.04 — 11.21</div><div style="position:absolute;left:4%;top:48%;transform:translateY(-50%);font:700 ${n}cqw/1 VInter;letter-spacing:-.07em;color:#fffdf3">FORM</div><div style="position:absolute;bottom:6%;left:5%;font-size:2.4cqw;color:white;font-weight:bold">形态　建筑摄影展</div><div style="position:absolute;bottom:6%;right:5%;font-size:1.95cqw;color:white">东岸展厅　/　A</div></div>`;
+ else if(k===6)b=`<div class="fill" style="background:#ed542e;color:#29140e;padding:5cqw"><div style="display:flex;justify-content:space-between;font:700 2cqw VInter"><span>ÉDITIONS</span><span>LETTRES　/　05</span></div><div style="width:100%;height:39cqw;display:flex;align-items:center;justify-content:center;font:700 24cqw/1 Narrow;letter-spacing:${t/100}em;font-kerning:none"><span style="margin-right:${a.k/100}em">A</span>VANT</div><div style="display:flex;justify-content:space-between;border-top:.18cqw solid;padding-top:2cqw;font:2cqw VInter"><span>BARLOW CONDENSED</span><span>AV　${a.k/100} em</span></div></div>`;
+ else if(k===7)b=`<div class="fill" style="background:#173e32;color:#f5f4d8;padding:5cqw 9cqw;font-size:2cqw"><div style="display:flex;justify-content:space-between;align-items:center;margin:1cqw 0 3cqw"><b>书店　/　销售额</b><span>CNY</span></div>${(g?['779.12','311.17','864.68']:['111.11','888.88','172.50']).map((m,j)=>`<div style="font-variant-numeric:${v?'proportional':'tabular'}-nums;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff40;height:14.6cqw"><span style="font-size:2.2cqw">${['周一','周二','周三'][j]}</span><span style="font-size:8.7cqw;line-height:1">${m}</span></div>`).join('')}</div>`;
+ else if(k===8){
+ let h=['本周入馆人数','本周末日均入馆人数是工作日的两倍','周末增开一条入馆通道'][v];
+ b=svg('<rect width="620" height="400" fill="#edece4"/>'+txt(38,42,'小型美术馆    /    本周客流',14,'#4d5352')+txt(38,98,h,28,v===2?'#ad3f25':'#15202c','font-weight="700"')+line(38,321,580,321,'#bbbdbb')+[70,90,90,80,70,150,170].map((m,j)=>{let x=52+77*j,y=321-m;return `<rect x="${x}" y="${y}" width="48" height="${m}" fill="${j<5?'#a8b5bc':'#294fc6'}"/>`+txt(x+24,y-11,m,17,'#18222d','text-anchor="middle" font-weight="700"')+txt(x+24,347,'一二三四五六日'[j],16,'#21262a','text-anchor="middle"')}).join('')+txt(38,380,'示例数据   /   单位：人',13,'#555d61'));
+ }else if(k===9){
+ let vals=[[42,76],[72,54],[23,28]],s='<rect width="620" height="400" fill="#e9ece4"/>'+txt(38,47,'图书借阅量',24,'#102922','font-weight="700"')+txt(580,46,'示例数据   /   本',14,'#444d48','text-anchor="end"')+txt(160,89,'一月',16,'#54665f','text-anchor="middle"')+txt(458,89,'六月',16,'#54665f','text-anchor="middle"');
+ for(let j of [0,1,2].sort((a,b)=>(a===v)-(b===v))){let [l,r]=vals[j],y1=372-l*3.28,y2=372-r*3.28,c=j===v?'#b94017':'#4f645c';s+=line(160,y1,458,y2,j===v?c:'#a8b0a5',j===v?4:2)+txt(140,y1+6,['摄影','建筑','音乐'][j]+'　'+l,18,c,'text-anchor="end"')+txt(478,y2+6,r+'　'+['摄影','建筑','音乐'][j],18,c)+`<circle cx="160" cy="${y1}" r="5" fill="${c}"/><circle cx="458" cy="${y2}" r="5" fill="${c}"/>`}
+ b=svg(s+txt(310,372,['摄影增加 34 本','建筑减少 18 本','音乐增加 5 本'][v],17,'#b94017','text-anchor="middle"'));
+ }
+ else if(k===10||k===11){
+ let [lx,ly]=[[100,211],[36,168],[19,116]][v];
+ b=`<div class="fill lightstage"><div class="tile" style="background-image:url(${media.light});background-position:${v*50}% .45%"></div><div class="lamp"><svg viewBox="0 0 200 270" aria-hidden="true"><circle cx="100" cy="116" r="81" stroke="#f5dfae55" stroke-dasharray="3 5" fill="none"/><path d="M${lx},${ly} L75 90 L125 144 Z" fill="#fbd48c3d"/><ellipse cx="100" cy="116" rx="27" ry="35" fill="#e1d1b6"/><path d="M94 148l6 10 6-10" fill="#e1d1b6"/><circle cx="${lx}" cy="${ly}" r="10" fill="#ffbf61"/><path d="M91 251h18v-4H91Z M85 252h30v17H85Z" fill="#c1b8a3"/><circle cx="100" cy="260" r="6" fill="#222"/><text x="100" y="16" text-anchor="middle" font-size="12" fill="#ccc4ad">俯视示意</text></svg><span>${['正面','侧前方 · 高位','正侧方'][v]}</span></div></div>`;
+ }else if(k===12)b=img('tree',`transform-origin:52% 58%;transform:scale(${n})`);
+ else if(k===13)b=ridge(n);
+ else if(k===14){let u=[.73,.32][p],w=[.234,.583][p];b=`<div class="fill paint"><button class="tile" aria-label="在壶身与果皮之间切换" data-cmd="part" style="background-image:url(${media.paint});background-position:${v*50}% .45%"><span class="focus" style="left:${100*u}%;top:${100*w}%"></span></button><div><button data-cmd="part" class="tile" aria-label="切换放大区域" style="background-image:url(${media.paint});background-size:1515% 1515%;background-position:${((v+u)*5.05-.5)/14.15*100}% ${(w*5.05-.5)/14.15*100}%"></button>${['Watercolor','Gouache','Impasto'][v]}<small>${p?'果皮':'壶身'} · 局部</small></div></div>`}
+ return `<div class="demo ${k===0?'move':''}" ${[0,3].includes(k)?'tabindex="0"':''} role="group" aria-label="${lab}，${r.hint}" ${k===3?'aria-live="polite"':''}>${b}</div>`
+}
+function annotation(){
+ let {x,y,p,v,t,k,n}=st;let l='',s='',tag=(str,X=4,Y=6)=>l+=badge(str,X,Y),lead=(cx,cy,X,Y)=>s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="#fffaf0" stroke="#28251e" stroke-width="1.5"/>`+line(cx,cy,X,Y,'#fffdf8',1.6);
+ switch(i){
+ case 0: s+=`<circle cx="${x*6.2}" cy="${y*4}" r="5" fill="none" stroke="white" stroke-width="1.4"/>`;tag('镜心与原图对齐',4,y<42?84:6);break;
+ case 1:tag(v?'反例 · 塔身错位':'塔身两侧连续');s+=line(367,86,503,86,'white',1.2,'stroke-dasharray="6 3"');break;
+ case 2:tag('点缩略图，在遮罩上显示原图',5,77);break;
+ case 3:tag('画框保持原位，只换内容');break;
+ case 4:tag('展开项 '+num(v+1)+'　其余保留窄条');break;
+ case 5:tag('字号 '+n+'% 画幅宽',5,71);break;
+ case 6:tag('整行 '+(t/100)+' em　／　AV 另加 '+(k/100)+' em',5,65);break;
+ case 7:tag(v?'比例数字 · 观察小数点错位':'等宽数字 · 小数点对齐',7,24);break;
+ case 8:tag(['只交代主题','日均 80 人 与 160 人','缺少排队与通行数据'][v],6,28);break;
+ case 9:tag(['42 → 76 本','72 → 54 本','23 → 28 本'][v],39,27);break;
+ case 10:case 11:if(v===1){s+='<path d="M232 173 Q251 181 272 178 L256 210Z" fill="none" stroke="#fcd790" stroke-width="2" stroke-dasharray="4 3"/>';lead(269,190,340,92);tag('眼下亮三角',46,14)}else if(v===2){s+=line(208,60,208,306,'#ffdb91',1.5,'stroke-dasharray="5 5"');tag('面部中线',36,72)}else tag('双颊均被照亮');break;
+ case 12:tag(n>1.7?'天空收窄':'树冠上方的负空间');break;
+ case 13:tag('远山',24,20);lead(192,185,195,111);tag('中景',41,46);lead(281,243,288,218);tag('近山',74,81);break;
+ case 14:tag(['透出纸色','大块覆盖色','凸起的笔触'][v],3,84)
+ }
+ return '<div class="artnote">'+svg(s)+l+'</div>'
+}
+const seg=(labels,j=st.v)=>'<div class="seg">'+labels.map((s,l)=>`<button data-cmd="v${l}" aria-pressed="${j===l}">${s}</button>`).join('')+'</div>',range=(str,name,min,max,step=1)=>`<label class="range">${str}<input type="range" data-var="${name}" aria-label="${str}" min="${min}" max="${max}" value="${st[name]}" step="${step}"><output id="o${name}">${unit(name)}</output></label>`,unit=name=>({0:st.z+'×',5:st.n+'%',6:(st[name]/100).toFixed(2)+' em',12:st.n+'×',13:st.n+'%',10:['正面','斜上','正侧'][st.v],11:['正面','斜上','正侧'][st.v]})[i];
+function controls(){
+ switch(i){
+ case 0:return range('倍率','z',1.25,3,.25);
+ case 1:return seg(['对齐','错位反例']);
+ case 2:return '';
+ case 3:return seg(['公路','瀑布','孤树','灯塔']);
+ case 4:return seg(['绿叶','花朵','小巷','玻璃','建筑']);
+ case 5:return range('字号 / 画幅宽','n',10,33);
+ case 6:return range('整行','t',-9,9)+range('AV','k',-7,7);
+ case 7:return seg(['等宽数字','比例数字'])+bt('change','换组数字','换组数字','change');
+ case 8:return seg(['主题','结论','行动建议']);
+ case 9:return seg(['摄影','建筑','音乐']);
+ case 10:case 11:return range('灯位','v',0,2);
+ case 12:return range('取景倍率','n',1,2.6,.1);
+ case 13:return range('雾气','n',0,100);
+ case 14:return seg(['水彩','水粉','厚涂'])+bt('part',st.p?'看壶身':'看果皮','切换放大区域','change')
+ }
+}
+function paint(){
+ let h=$('hero');h.querySelector('.artnote')?.remove();
+ if(marked)h.insertAdjacentHTML('beforeend',annotation());
+ $('mark').setAttribute('aria-pressed',String(marked));$('mark').innerHTML=icon('mark',17)+(marked?'隐藏标注':'看标注');
+ $('explain').hidden=!marked;$('explain').textContent=items[i].observe
+}
+function change(cmd,n){
+ if(cmd==='change')st.g=1-st.g;
+ else if(cmd==='part')st.p=1-st.p;
+ else if(cmd==='next'||cmd==='prev')st.v=(st.v+(cmd==='next'?1:3))%4;
+ else if(cmd.startsWith('open'))return lightbox(+cmd.slice(4));
+ else if(cmd.startsWith('v')&&cmd.length>1)st.v=+cmd.slice(1);
+ else st[cmd]=n;
+ let h=$('hero'),d=h.firstChild;
+ if(i===1){d.children[1].style.clipPath='inset(0 '+(100-st.p)+'% 0 0)';d.children[1].firstChild.style.transform=st.v?'translateY(-8%) scale(1.16)':'';d.children[2].style.left=st.p+'%';d.lastChild.value=st.p}
+ else if(i===0){
+ let l=d.querySelector('.lens');l.style.left=st.x+'%';l.style.top=st.y+'%';
+ let size=100*st.z/.3;l.firstChild.style.cssText=`width:${size}%;height:${size/1.55}%;left:${50-size*st.x/100}%;top:${50-size/1.55*st.y/100}%`;l.lastChild.textContent=st.z+'×'
+ }else if(i!==4){
+ let focus=h.contains(document.activeElement),old=document.activeElement?.dataset.cmd;
+ if(i===13)d.querySelectorAll('[data-layer]').forEach((el,j)=>{let [bg,fg]=tones(j,st.n);el.style.cssText='--bg:'+bg+';--fg:'+fg});
+ else h.innerHTML=render(i,st);
+ if(focus)(h.querySelector('[data-cmd="'+old+'"]')||h.firstChild).focus({preventScroll:true})
+ }
+ document.querySelectorAll('#control .seg button,#hero .strips button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.cmd==='v'+st.v)));
+ if($('o'+cmd))$('o'+cmd).textContent=cmd==='v'?['正面','斜上','正侧'][st.v]:unit(cmd);
+ if(i===14)$('control').querySelector('.change').textContent=st.p?'看壶身':'看果皮';
+ if(marked)paint()
+}
+for(const el of [$('hero'),$('control')]){
+ el.onclick=e=>{let b=e.target.closest('[data-cmd]');if(b){if(i===14&&b.matches('.paint>button.tile')&&e.detail){let rect=b.getBoundingClientRect();st.p=(e.clientY-rect.top)/rect.height>.39?0:1}change(b.dataset.cmd)}};
+ el.oninput=e=>change(e.target.dataset.var,+e.target.value)
+}
+let down=null;
+function move(e){
+ let box=$('hero').getBoundingClientRect();st.x=clamp((e.clientX-box.x)/box.width*100,0,100);st.y=clamp((e.clientY-box.y)/box.height*100,0,100);change('x',st.x)
+}
+$('hero').onpointerdown=e=>{if(i===0){$('hero').setPointerCapture(e.pointerId);move(e)}else if(i===3&&!e.target.closest('button'))down=[e.clientX,e.clientY]};
+$('hero').onpointermove=e=>{if(i===0&&(e.pointerType==='mouse'||e.buttons))move(e)};
+$('hero').onpointerup=e=>{if(i===3&&down){let dx=e.clientX-down[0],dy=e.clientY-down[1];if(Math.abs(dx)>Math.max(30,Math.abs(dy)))change(dx>0?'prev':'next')}down=null};
+$('hero').onpointercancel=()=>down=null;
+$('hero').onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;
+ const j=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
+ if(i===0){e.preventDefault();let c=['ArrowLeft','ArrowRight'].includes(e.key)?'x':'y';change(c,clamp(st[c]+j*3,0,100))}
+ if(i===3){e.preventDefault();change(j<0?'prev':'next')}
+ if(i===4){e.preventDefault();let w=(st.v+j+5)%5;change('v'+w);$('hero').querySelectorAll('button')[w].focus()}
+};
+function display(){
+ closePair();
+ st={...defs[i]};down=null;$('hero').innerHTML=render(i,st);$('control').innerHTML=controls();$('instruction').textContent=items[i].hint;paint()
+}
+const dlg=$('modal'),closeBtn='<button aria-label="关闭" class="close">'+icon('close')+'</button>';
+function openDialog(text,type='',select='.close'){
+ origin=document.activeElement;dlg.className=type;dlg.innerHTML=text;
+ dlg.showModal();dlg.scrollTop=0;dlg.querySelector(select).focus({preventScroll:true});
+ dlg.querySelector('.close').onclick=()=>dlg.close()
+}
+dlg.onclose=()=>{if(origin?.isConnected)origin.focus({preventScroll:true});dlg.replaceChildren()};
+dlg.onclick=e=>{if(e.target.closest('a[href^="#"]'))dlg.close();else if(e.target===dlg){let r=dlg.getBoundingClientRect();if(dlg.className==='viewer'||e.clientX<r.x||e.clientY<r.y||e.clientX>r.right||e.clientY>r.bottom)dlg.close()}};
+const gallery=(items[2]?.credit||'').split(' ');
+function lightbox(j){
+ view=j;openDialog(`<span class="viewname" id="titlebox" aria-live="polite"></span>${closeBtn}<img id="big" alt=""><div><button aria-label="上一张" id="bprev">${icon('prev')}</button><span id="bc"></span><button aria-label="下一张" id="bnext">${icon('next')}</button></div>`,'viewer');
+ $('bprev').onclick=()=>viewPhoto(-1);$('bnext').onclick=()=>viewPhoto(1);viewPhoto(0)
+}
+function viewPhoto(d){view=(view+3+d)%3;let key=gallery[view];$('big').src=media[key];$('big').alt=photo[key];$('titlebox').textContent=photo[key]+'　/　'+credits[key][0];$('bc').textContent=num(view+1)+' / 03'}
+function pairsFor(j){
+ const group=(n,o={})=>render(n,{...defs[n],...o},true),fr=(b)=>'<div class="demo">'+b+'</div>';
+ let a,b;
+ switch(j){
+ case 0:a=fr(img('flower'));break;
+ case 1:a=group(1,{p:68});b=group(1,{p:68,v:1});break;
+ case 2:b=fr('<div style="background:#151513;padding:3cqw" class="fill">'+img('arch','object-fit:contain')+badge('×',92,4)+'</div>');break;
+ case 3:b=fr('<div class="fill strips">'+['road','falls','tree','tower'].map((k,v)=>'<button aria-pressed="'+(v===0)+'">'+img(k)+'</button>').join('')+'</div>');break;
+ case 4:a=group(4,{v:-1});break;
+ case 5:a=group(5,{n:11});b=group(5,{n:31});break;
+ case 6:a=group(6,{k:-6,t:0});b=group(6,{t:-6,k:0});break;
+ case 7:a=group(7,{v:1});break;
+ case 8:a=group(8,{v:0});break;
+ case 9:b=group(9,{v:1});break;
+ case 10:b=group(10,{v:2});break;
+ case 11:a=group(11,{v:0});break;
+ case 12:b=group(12,{n:2.4});break;
+ case 13:a=group(13,{n:7});break;
+ case 14:b=group(14,{v:1});break;
+ }
+ return [a||group(j),b||group(j)]
+}
+function duo(j){let a=items[j].pair;return '<h3>'+a[0]+'</h3><div class="duo">'+pairsFor(j).map((z,f)=>'<figure><div class="stage" inert>'+z+'</div><figcaption>'+a[f+1]+'</figcaption></figure>').join('')+'</div><p>'+a[3]+'</p>'}
+function closePair(){
+ $('pairBox').hidden=true;$('pairBox').replaceChildren();$('pair').setAttribute('aria-pressed','false')
+}
+$('pair').onclick=()=>{
+ if(!$('pairBox').hidden)return closePair();
+ $('pairBox').innerHTML='<button type="button" class="back" aria-label="关闭对照">返回演示 ×</button>'+duo(i);
+ $('pairBox').querySelector('.back').onclick=()=>{closePair();$('pair').focus()};$('pairBox').hidden=false;$('pair').setAttribute('aria-pressed','true');
+ $('pairBox').querySelector('.back').focus({preventScroll:true})
+};
+$('pair').innerHTML='<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="1.5" y="3" width="17" height="14" rx="1"/><path d="M10 3v14"/></svg>对照';
+
+$('reset').textContent='重置';
+$('mark').onclick=()=>{marked=!marked;paint()};
+$('reset').onclick=()=>{marked=false;display()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('pairBox').hidden){closePair();$('pair').focus()}
+ if(dlg.open&&dlg.className==='viewer'&&['ArrowLeft','ArrowRight'].includes(e.key))viewPhoto(e.key==='ArrowLeft'?-1:1)
+});
+display()
+</script>
+<!--Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org/
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+<script>{const wrap=document.body,sendHeight=()=>parent.postMessage({type:'vibe-height',h:Math.ceil(wrap.getBoundingClientRect().height)},'*');addEventListener('load',sendHeight)}</script></body></html>

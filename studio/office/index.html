@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 办公与 FDE · Sylan</title><meta name="description" content="订单合表工具、FDE 案例和 WorkBuddy、豆包、千问的 6 项办公练习。"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="mark.svg"><link rel="preload" href="../fonts/song.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="sub.css"><link rel="stylesheet" href="page.css">
+<script defer src="sub.js"></script><script defer src="page.js"></script><link rel="canonical" href="https://ningsiyuan1024.github.io/sylan-linktree/studio/office/"></head>
+<body class="office"><a class="skip" href="#main">跳到正文</a>
+<header class="wrap mast">
+<div class="brandlock"><a href="../" aria-label="Sylan 工作室首页" lang="en" class="logo">Sylan</a><a class="sectionname" href="./" aria-current="page">AI 办公与 FDE</a></div>
+<nav id="nav" aria-label="主导航"><a href="office/entry.html">订单合表</a><a href="#practice">办公练习</a><a href="#field">FDE 手记</a><a href="#brief">需求草稿</a><a class="mobile-only" href="../">工作室首页</a></nav>
+<div class="rightnav"><a class="btn" href="../club/office/?from=office">AI 实践社</a>
+<button type="button" class="menu" aria-label="打开菜单" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5H20.5M3.5 15.5H20.5"/></svg></button></div>
+</header>
+<main class="wrap" id="main">
+<section class="desk" aria-labelledby="title">
+ <div><h1 id="title">订单合并<span>与查重</span></h1>
+ <p class="deck">订单 D1101，东店和西店的金额相差 20 元。</p>
+ <div class="actions"><a class="btn" href="office/entry.html#conflict">打开合表工具</a><a class="link" href="#field">查重规则</a></div></div>
+ <div class="paperstage">
+ <div class="bill"><div class="bar"><strong>三店核对单</strong><span>模拟数据 · 8 行</span></div>
+ <table aria-label="订单核对模拟数据"><thead><tr><th scope="col">门店</th><th scope="col">订单号</th><th scope="col">金额（元）</th><th scope="col">处理</th></tr></thead><tbody><tr data-status="冲突"><td>东店</td><td>D1101</td><td>388.00</td><td><span>冲突</span></td></tr><tr data-status="保留"><td>东店</td><td>D1102</td><td>129.50</td><td><span>保留</span></td></tr><tr data-status="保留"><td>东店</td><td>D1103</td><td>156.00</td><td><span>保留</span></td></tr><tr data-status="冲突"><td>西店</td><td>D1101</td><td>368.00</td><td><span>冲突</span></td></tr><tr data-status="保留"><td>西店</td><td>E1201</td><td>220.00</td><td><span>保留</span></td></tr><tr data-status="保留"><td>南店</td><td>F1301</td><td>92.00</td><td><span>保留</span></td></tr><tr data-status="保留"><td>南店</td><td>F1302</td><td>18.50</td><td><span>保留</span></td></tr><tr data-status="重复"><td>南店</td><td>F1302</td><td>18.50</td><td><span>重复</span></td></tr></tbody></table>
+ <div class="bar held"><div><small id="count" aria-live="polite">5 行有效，合计</small><b id="sum">¥616.00</b></div><button type="button" class="btn soft" id="review" aria-pressed="false">只看异常</button></div></div></div>
+</section>
+<section class="zone" id="practice"><div class="zhead"><h2>办公练习</h2></div>
+<div class="learn"><div role="group" aria-label="切换练习" id="choose"><button data-code="buddy" aria-controls="lesson" aria-pressed="true"><span>周会纪要</span><small>WorkBuddy</small></button><button data-code="doubao" aria-controls="lesson" aria-pressed="false"><span>门店日报</span><small>豆包</small></button><button data-code="qwen" aria-controls="lesson" aria-pressed="false"><span>订单查重</span><small>千问</small></button><button data-code="events" aria-controls="lesson" aria-pressed="false"><span>排期冲突</span><small>WorkBuddy</small></button><button data-code="refund" aria-controls="lesson" aria-pressed="false"><span>售后跟进</span><small>豆包</small></button><button data-code="spec" aria-controls="lesson" aria-pressed="false"><span>版本比对</span><small>千问</small></button></div><article id="lesson" aria-live="polite">
+<div class="corners"><span class="kicker" id="tool"></span><a id="skill" class="link" download>下载 Skill</a></div><h3 id="lesson-name"></h3>
+<div class="study"><div><h4>跟着做</h4><ol id="steps"></ol></div>
+<div class="material"><div><h4>模拟材料</h4><p id="material"></p><h4>提示词</h4><p id="prompt"></p></div>
+<div class="actions"><button class="btn" id="copy">复制材料与提示词</button><button class="link" id="paper">保存练习</button></div></div></div>
+<div class="accordion"><details id="answer"><summary>对照答案</summary><p id="expected"></p></details><details><summary>材料使用</summary><p>使用自己的材料前，请移除客户名、账号和公司内部信息。<span id="useSkill">ZIP 可导入支持自定义 Skill 的工具。</span></p></details></div>
+</article></div></section>
+<section class="zone" id="field">
+<div class="zhead"><h2>FDE 手记</h2><a class="link" href="office/conflict.zip" download="三店订单-冲突样例.zip">下载三店样表</a></div>
+<div class="field-grid">
+ <div><h3>三家门店的查重规则</h3>
+ 
+ <div class="actions"><a href="office/entry.html" class="link">打开合表工具</a><a href="../shop/field/?from=office" class="link">咨询 FDE 项目</a></div></div>
+ <div class="prose">
+ <h3>编号范围</h3><p>三家店共用一套订单号，选「跨表查重」。各店独立编号，选「仅表内查重」，否则可能误删其他店的订单。</p>
+ <h3>重复与冲突</h3><p>南店 F1302 两行均为 18.50 元，只计首行。D1101 两店金额不同，两行都暂不计入，等经办人核对原始流水。</p>
+ <figure><strong>8 行输入　=　5 行有效　+　3 行异常</strong><figcaption>有效合计 616 元</figcaption></figure>
+ <h3>复测样表</h3><p>同一组 9 行数据，跨表查重应保留 8 行，合计 1,476.40 元。仅表内查重应保留 9 行，合计 1,562.40 元。</p>
+ <a href="office/regular.zip" class="link" download="三店订单-复测样例.zip">下载复测样表</a>
+ </div>
+</div></section>
+<section id="brief" class="zone"><div class="zhead"><h2>需求草稿</h2></div>
+<div class="brief-fields">
+ <div class="fields"><label>每次收到的材料<input maxlength="140" id="raw" value="每周五，三家门店各交一张订单表。"></label>
+ <label>重复的人工步骤<input maxlength="200" id="work" value="按订单号逐行查重，核实金额冲突。"></label>
+ <label>验收条件<input maxlength="200" id="test" value="导入下周订单后，每条异常都能查到原文件和行号。"></label>
+ <p class="note" id="brief-alert" role="alert" hidden>请补全三个字段。</p></div><div class="actions"><button class="btn" id="copy-brief">复制草稿</button><a href="../shop/field/?from=office#contact" class="link">联系 Sylan</a></div>
+ </div></section>
+<section class="zone products" id="join">
+<div class="zhead"><h2>会员与服务</h2><a class="link" href="../shop/">全部产品</a></div>
+<div class="twocol"><div class="benefit"><div class="tinyprint" aria-hidden="true"><img src="../editions.webp" width="2172" height="724" loading="lazy" style="transform:translateX(-33.333333333333336%)" alt=""></div><div><h3>效率会员</h3><p>工作流讨论、案例互评、验收工具包</p><a class="link" href="../club/office/?from=office">¥99 / 年　查看权益</a></div></div>
+<div class="storelist"><a class="goods" href="../shop/checks/?from=office"><span><strong>办公工作流验收工具包</strong><small>3 组测试任务、异常样表、验收清单</small></span><b>¥29.9</b></a><a class="goods" href="../shop/workflow/?from=office"><span><strong>订单合表定制</strong><small>按 CSV 表头定制，含操作录屏和一次小改</small></span><b>¥699 / 套</b></a></div></div></section>
+</main>
+<footer class="wrap sitefoot"><div class="identity"><a href="../" class="logo" aria-label="工作室首页">Sylan</a><small>© 2026</small></div><nav aria-label="工作室导航"><a href="../creative/">AI 创意</a><a href="../talent/">才华工坊</a><a href="../journal/">手记</a><a href="../about/">关于我</a><a href="../shop/">产品与服务</a></nav></footer>
+<div id="toast" role="status" hidden></div>
+</body></html>
